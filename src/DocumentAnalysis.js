@@ -59,6 +59,7 @@ function previewAnalyzedDocument(questions) {
       result.error = '大問の順番または幅を確認してください。';
       return result;
     }
+    const details = [];
     result.groups = (Array.isArray(question.groups) ? question.groups : []).map(function (group) {
       const row = { path: String(group.path || ''), pattern: String(group.pattern || ''),
         frameCount: Number(group.frameCount), height: Number(group.height) };
@@ -71,9 +72,12 @@ function previewAnalyzedDocument(questions) {
         if (row.pattern === '小問複合枠' && row.frameCount !== labels.length) {
           throw new Error('ラベル数と枠数を一致させてください。');
         }
-        row.boxes = answerRowLayout_(width, { rowLabel: String(group.rowLabel || ''),
+        const detail = { rowLabel: String(group.rowLabel || ''), path: row.path, height: row.height,
           pattern: row.pattern, frameCount: row.frameCount, labels: labels,
-          weights: Array.isArray(group.weights) ? group.weights.map(Number) : [] });
+          itemsPerFrame: Number(group.itemsPerFrame), shortAnswer: group.shortAnswer === true,
+          weights: Array.isArray(group.weights) ? group.weights.map(Number) : [] };
+        row.boxes = answerRowLayout_(width, detail);
+        details.push(detail);
       } catch (error) {
         row.error = String(error.message || error);
       }
@@ -81,6 +85,12 @@ function previewAnalyzedDocument(questions) {
     });
     result.totalFrames = result.groups.every(function (group) { return !group.error; })
       ? result.groups.reduce(function (sum, group) { return sum + group.frameCount; }, 0) : null;
+    if (result.totalFrames !== null) {
+      result.layouts = {
+        vertical: questionAnswerLayout_(width, details, 'vertical'),
+        packed: questionAnswerLayout_(width, details, 'packed'),
+      };
+    }
     return result;
   }).sort(function (a, b) { return a.order - b.order || a.index - b.index; });
 }
@@ -152,7 +162,8 @@ function analyzeSubgroup_(number, label, path, text, hasParentMarker) {
 
 function analyzeLeaf_(number, rowLabel, path, text, ownCircle, hasParentMarker) {
   // 選択肢欄の記号は解答欄の候補に含めない。
-  const answerText = text.split(/(?:^|\n)[ \t　]*(?:【選択肢】|\[選択肢\])/)[0];
+  const sections = text.split(/(?:^|\n)[ \t　]*(?:【選択肢】|\[選択肢\])/);
+  const answerText = sections[0];
   const actualLines = answerText.split('\n').map(line => {
     const m = /^[ \t　]*([①-⑳㉑-㉟]|[（(][0-9０-９a-zA-ZＡ-Ｚａ-ｚｦ-ﾟァ-ヶ]+[）)]|\[[0-9A-Za-z]+\])/.exec(line);
     return m ? m[1] : '';
@@ -191,6 +202,7 @@ function analyzeLeaf_(number, rowLabel, path, text, ownCircle, hasParentMarker) 
   if (labels.length>15) status='要確認'; // 33列では狭くなることが多い
   return {path,rowLabel,labels,weights:labels.map(()=>1),frameCount,expectedFrames:'',itemsPerFrame:compound?2:1,
     pattern:labels.length?'小問複合枠':'記述欄',height:2,
+    shortAnswer:sections.length>1 && frameCount===1 && !labels.length,
     evidence,status,sourceText:text.trim().slice(0,180)};
 }
 
@@ -302,6 +314,7 @@ function importAnalyzedDocumentLogged_(payload) {
           pattern: pattern, path: String(group.path || number + '-' + (index + 1)),
           frameCount: frameCount,
           itemsPerFrame: requiredInteger_(group.itemsPerFrame, '記入項目数', 1, 10),
+          ...(group.shortAnswer === true ? {shortAnswer: true} : {}),
           evidence: String(group.evidence || '').slice(0, 250),
         };
       });
@@ -321,7 +334,8 @@ function importAnalyzedDocumentLogged_(payload) {
         number: number, title: String(question.title || ''),
         rubric: String(question.rubric || ''), points: String(question.points || ''),
         width: width, gap: requiredInteger_(question.gap, '後の空き', 0, 10),
-        rows: rows, height: 1 + rows.reduce(function (sum, row) { return sum + row.height; }, 0),
+        ...(question.answerLayout === 'packed' ? {answerLayout: 'packed'} : {}),
+        rows: rows,
       };
     });
     const existing = draft.parts.filter(function (part) {

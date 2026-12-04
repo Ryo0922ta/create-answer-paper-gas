@@ -21,7 +21,7 @@ const ctx = vm.createContext({
     addBasicPart(...args) { basicArgs = args; }, getSelectedOutputCell() { selectedCell = success; },
     updateEditablePart(data) { editArgs = data; }}}},
 });
-vm.runInContext('let placementPending = false, deletePending = false, placementRevision = 0, analyzed = [{}];\n' + html.slice(start, end), ctx);
+vm.runInContext('let placementPending = false, deletePending = false, placementRevision = 0, analyzed = [{}], answerPreviews = [{}]; const answerLayoutChoices = new Map();\n' + html.slice(start, end), ctx);
 ctx.submitPlacement({previewOnly:true});
 ctx.submitPlacement({previewOnly:true});
 assert.equal(calls, 1);
@@ -100,4 +100,26 @@ assert.equal(editArgs.placementSignature, 'move');
 clock += 1400;
 success('基本パーツを更新しました。');
 assert.match(shown, /1400ms/);
+
+const previewStart = html.indexOf('  function hasPackedPreview(');
+const previewEnd = html.indexOf('  function scheduleAnswerPreview(', previewStart);
+const previewEvents = {};
+elements.answerPreview = { classList: { remove() {} }, addEventListener(name, handler) { previewEvents[name] = handler; } };
+elements.answerLayout0 = { focus() {} };
+const documentChoice = elements.placementChoice = createElement('div');
+ctx.esc = String;
+vm.runInContext(html.slice(previewStart, previewEnd), ctx);
+const line = { height:2, paths:['5-(1)'], boxes:[] };
+const renderedQuestion = { index:0, number:'5', width:33, totalFrames:3,
+  layouts:{ packed:{lines:[line],height:3}, vertical:{lines:[line,line,line],height:7} } };
+ctx.renderedQuestion = renderedQuestion;
+vm.runInContext('answerPreviews = [renderedQuestion];', ctx);
+ctx.renderAnswerPreview([renderedQuestion]);
+assert.match(elements.answerPreview.innerHTML, /見出し込み3行/);
+elements.documentSave.disabled = true;
+previewEvents.change({target:{dataset:{answerLayout:'0'},value:'vertical'}});
+assert.match(elements.answerPreview.innerHTML, /見出し込み7行/);
+assert.ok(documentChoice.classList.contains('hidden'));
+assert.equal(elements.documentSave.disabled, false);
+assert.equal(calls, 4, '切り替え時は配置APIを追加で呼ばない');
 console.log('配置候補・配置処理の10秒タイムアウト: OK');

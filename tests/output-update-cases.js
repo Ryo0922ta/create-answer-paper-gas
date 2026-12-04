@@ -115,7 +115,7 @@ const blank = { rows: [], merges: [] };
   app.Sheets = {Spreadsheets:{batchUpdate(request) {
     writes++;
     return {updatedSpreadsheet:{sheets:[{properties:{sheetId:7,gridProperties:{rowCount:51,columnCount:72}},
-      data:request.responseRanges.map(range => {
+      data:(request.responseRanges || []).map(range => {
         const start = app.outputCellPosition_(range.split('!')[1].split(':')[0]);
         return {startRow:start.row - 1, startColumn:start.column - 1};
       })}]}};
@@ -148,6 +148,42 @@ const blank = { rows: [], merges: [] };
   assert.equal(stored.placementBatch, undefined);
   assert.equal(stored.parts[0].placementCell, undefined);
   assert.deepEqual(rangeReads.at(-1), ['C12:AI16', 'C20:AI24']);
+
+  grid = blank;
+  const short = app.analyzeDocumentText('大問5\n(1) 選びなさい。\n【選択肢】\nア. はい\n(2) 選びなさい。\n【選択肢】\nア. はい')[0];
+  short.groups.forEach(group => { group.reviewed = true; });
+  const positions = {5:'C36'};
+  const vertical = app.importAnalyzedDocument({questions:[short],positions,previewOnly:true});
+  assert.deepEqual(rangesOf(vertical), ['C36:AI40']);
+  const packed = {...short, answerLayout:'packed'};
+  const horizontal = app.importAnalyzedDocument({questions:[packed],positions,previewOnly:true});
+  assert.deepEqual(rangesOf(horizontal), ['C36:AI38']);
+  assert.throws(() => app.importAnalyzedDocument({questions:[packed],positions,
+    placementSignature:vertical.signature}), /配置候補/);
+  app.importAnalyzedDocument({questions:[packed],positions,placementSignature:horizontal.signature});
+  const savedQuestion = app.getDraftEditableParts_().find(part => part.number === '5');
+  assert.equal(savedQuestion.height, 3);
+  assert.equal(savedQuestion.answerLayout, 'packed');
+  assert.ok(savedQuestion.details.every(detail => detail.shortAnswer));
+  const change = {id:savedQuestion.id, originalNumber:'5', number:'5', originalRange:savedQuestion.range,
+    placementCell:'C39', width:33, gap:1, title:'短答', details:savedQuestion.details.map(detail =>
+      ({...detail, labels:[], weights:[]})) };
+  const moveQuestion = app.updateDraftQuestion_({...change,previewOnly:true});
+  assert.equal(moveQuestion.range, 'C39:AI41');
+  app.updateDraftQuestion_({...change, placementSignature:moveQuestion.signature, revision:moveQuestion.revision});
+  const movedQuestion = stored.parts.find(part => part.number === '5');
+  assert.equal(movedQuestion.answerLayout, 'packed');
+  assert.equal(movedQuestion.height, 3);
+  assert.ok(movedQuestion.rows.every(row => row.shortAnswer));
+  app.duplicateDraftPart_(movedQuestion.id);
+  const copy = stored.parts.at(-1);
+  assert.notEqual(copy.id, movedQuestion.id);
+  assert.equal(copy.answerLayout, 'packed');
+  assert.equal(copy.height, 3);
+  assert.ok(copy.rows.every(row => row.shortAnswer));
+  assert.notEqual(app.outputPlanSignature_({additions:[{part:copy,rect:copy.outputState.rect}]}),
+    app.outputPlanSignature_({additions:[{part:{...copy,answerLayout:'vertical'},rect:copy.outputState.rect}]}));
+  writes = 1;
 
   const heading = {id:'heading',kind:'basic',type:'考査見出し',width:10,height:2,gap:1,order:1,text:'見出し'};
   const source = {row:30,column:3,width:10,height:2};
@@ -559,6 +595,7 @@ context.outputReadGrid_ = () => blank;
 vm.runInContext(fs.readFileSync(path.join(root, 'src', 'OutputUpdate.js'), 'utf8'), context);
 context.outputReadGrid_ = () => blank;
 context.commitDraft_ = (draft, signature) => {
+  context.validateDraft_(draft);
   const plan = context.outputPlan_(stored, draft, blank);
   assert.equal(context.outputPlanSignature_(plan), signature);
   assert.equal(plan.removals.length, 0);

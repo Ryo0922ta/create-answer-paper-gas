@@ -118,9 +118,8 @@ function validateDraft_(draft) {
         if (row.pattern === '記述欄' && row.frameCount > part.width - 2) {
           throw new Error('小問' + (index + 1) + 'の枠数に対して幅が足りません。');
         }
-        answerRowLayout_(part.width, row);
       });
-      part.height = 1 + part.rows.reduce(function (sum, row) { return sum + row.height; }, 0);
+      part.height = questionAnswerLayout_(part.width, part.rows, part.answerLayout).height;
     } else {
       throw new Error('パーツの種類を確認してください。');
     }
@@ -149,11 +148,12 @@ function getDraftEditableParts_() {
         id: part.id, kind: 'question', order: part.order, number: part.number,
         label: '大問 ' + part.number, title: part.title, rubric: part.rubric,
         points: part.points, width: part.width, height: part.height, gap: part.gap, range: outputRect_(part) ? outputA1_(outputRect_(part)) : '',
-        detailCount: part.rows.length,
+        detailCount: part.rows.length, answerLayout: part.answerLayout || 'vertical',
         details: part.rows.map(function (row) { return {
           rowLabel: row.rowLabel, labels: row.labels.join(','), weights: row.weights.join(','),
           height: row.height, pattern: row.pattern, path: row.path,
           frameCount: row.frameCount, itemsPerFrame: row.itemsPerFrame, evidence: row.evidence,
+          shortAnswer: row.shortAnswer === true,
         }; }),
       };
     });
@@ -270,6 +270,7 @@ function updateDraftQuestion_(data) {
     part.rubric = String(data.rubric || '');
     part.points = String(data.points || '');
     if (!Array.isArray(data.details) || !data.details.length) throw new Error('小問を1件以上入力してください。');
+    const previousRows = part.rows;
     part.rows = data.details.map(function (detail, index) {
       const labels = (detail.labels || []).map(function (label) { return String(label).trim(); });
       const weights = (detail.weights || []).map(Number);
@@ -278,6 +279,8 @@ function updateDraftQuestion_(data) {
         labels: labels, weights: weights, height: requiredInteger_(detail.height, '小問の高さ', 1, 10),
         pattern: pattern, path: String(detail.path || number + '-' + (index + 1)),
         frameCount: requiredInteger_(detail.frameCount, '小問の枠数', 1, 30),
+        ...((detail.shortAnswer === true || (detail.shortAnswer == null &&
+          previousRows.some(row => row.path === detail.path && row.shortAnswer === true))) ? {shortAnswer: true} : {}),
         itemsPerFrame: requiredInteger_(detail.itemsPerFrame, '記入項目数', 1, 10),
         evidence: String(detail.evidence || '') };
     });

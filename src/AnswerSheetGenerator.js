@@ -617,9 +617,43 @@ function drawBasic_(sheet, placement) {
   }
 }
 
-/**
- * 大問と、その小問行を描画する。
- */
+/** 解答欄の最小幅8列と番号欄2列を、小問を分割せずに確保する。 */
+function questionAnswerLayout_(width, details, layout) {
+  const lines = [];
+  const shortQuestionWidth = 10;
+  const perLine = Math.floor(width / shortQuestionWidth);
+  let pending = [];
+  function flush() {
+    if (!pending.length) return;
+    const count = pending.length;
+    const boxes = pending.flatMap(function (detail, index) {
+      const start = Math.round(width * index / count);
+      const end = Math.round(width * (index + 1) / count);
+      return answerRowLayout_(end - start, detail);
+    });
+    lines.push({ boxes: boxes, height: Math.max(...pending.map(detail => detail.height)),
+      paths: pending.map(detail => detail.path) });
+    pending = [];
+  }
+  details.forEach(function (detail) {
+    if (layout === 'packed' && perLine > 1 && canPackAnswer_(detail)) {
+      pending.push(detail);
+      if (pending.length === perLine) flush();
+    } else {
+      flush();
+      lines.push({ boxes: answerRowLayout_(width, detail), height: detail.height, paths: [detail.path] });
+    }
+  });
+  flush();
+  return { lines: lines, height: 1 + lines.reduce((total, line) => total + line.height, 0) };
+}
+
+function canPackAnswer_(detail) {
+  return detail.shortAnswer === true && detail.pattern === '記述欄' &&
+    detail.frameCount === 1 && detail.itemsPerFrame === 1 && !(detail.labels || []).length;
+}
+
+/** 大問と、その解答欄を描画する。 */
 function drawQuestion_(sheet, placement) {
   const question = placement.part;
   const row = placement.row;
@@ -646,26 +680,16 @@ function drawQuestion_(sheet, placement) {
 
   let currentRow = row + 1;
 
-  question.rows.forEach(function (detail) {
-    drawAnswerRow_(
-      sheet,
-      currentRow,
-      column,
-      question.width,
-      detail
-    );
-
-    currentRow += detail.height;
+  questionAnswerLayout_(question.width, question.rows, question.answerLayout).lines.forEach(function (line) {
+    drawAnswerBoxes_(sheet, currentRow, column, line.height, line.boxes);
+    currentRow += line.height;
   });
 }
 
-/**
- * 小問行の左端番号と、幅比に応じた解答欄を描画する。
- */
-function drawAnswerRow_(sheet, row, column, width, detail) {
+function drawAnswerBoxes_(sheet, row, column, height, boxes) {
   let currentColumn = column;
-  answerRowLayout_(width, detail).forEach(function (box) {
-    drawBox_(sheet, row, currentColumn, detail.height, box.width, box.value, false);
+  boxes.forEach(function (box) {
+    drawBox_(sheet, row, currentColumn, height, box.width, box.value, false);
     currentColumn += box.width;
   });
 }

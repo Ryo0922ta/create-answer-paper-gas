@@ -94,6 +94,8 @@
   </main>
 <script>
   let parts = [], editDetails = [], analyzed = [], previewTimer, previewRevision = 0, analysisRevision = 0;
+  let answerPreviews = [];
+  const answerLayoutChoices = new Map();
   let placementPending = false;
   let placementRevision = 0, deletePending = false;
   const byId = id => document.getElementById(id);
@@ -134,7 +136,7 @@
       weights:String(d.weights || '').trim() ? String(d.weights).split(',').map(Number) : [],
       height:Number(d.height) || 2, pattern:d.pattern || '記述欄',
       path:d.path || '',frameCount:Number(d.frameCount) || (String(d.labels||'').trim() ? String(d.labels).split(',').length : 1),
-      itemsPerFrame:Number(d.itemsPerFrame)||1,evidence:d.evidence||'' 
+      itemsPerFrame:Number(d.itemsPerFrame)||1,evidence:d.evidence||'',shortAnswer:d.shortAnswer===true
     })) : [];
     byId('fields').innerHTML = p ?
       `<label>配置の左上セル<input id="editPlacementCell" value="${esc((p.range || '').split(':')[0])}" placeholder="例：C12"></label>
@@ -147,7 +149,7 @@
            <label>大問の題名<input id="title" value="${esc(p.title)}"></label>
            <label>指示文・観点名<input id="rubric" value="${esc(p.rubric)}"></label>
            <label>配点注記<input id="points" value="${esc(p.points)}"></label>
-           <p class="muted">大問の高さ：${esc(p.height)}行（小問ごとの高さから計算）</p>
+           <p class="muted">解答欄：${p.answerLayout==='packed'?'横並び':'小問ごとに改行'}・大問の高さ：${esc(p.height)}行</p>
            <strong>小問グループの設定</strong><div id="detailEditor"></div>
            <button type="button" onclick="addEditDetail()">＋小問</button>`}` : '';
     if (p && p.kind === 'question') renderEditDetails();
@@ -318,6 +320,8 @@
     byId('placementChoice').classList.add('hidden');
     const revision=++analysisRevision;
     previewRevision++; clearTimeout(previewTimer);
+    answerLayoutChoices.clear();
+    answerPreviews = [];
     analyzed=[]; byId('documentPreview').innerHTML='';
     byId('answerPreview').innerHTML=''; byId('answerPreview').classList.add('hidden');
     message('文書全体を解析中…');byId('documentSave').disabled=true;
@@ -354,6 +358,7 @@
         <label>ラベル（カンマ区切り）<input data-q="${qi}" data-g="${gi}" data-gkey="labels" value="${esc(g.labels.join(','))}"></label>
         <label>幅比（カンマ区切り）<input data-q="${qi}" data-g="${gi}" data-gkey="weights" value="${esc((g.weights||[]).join(','))}"></label>
         <label>枠数<input data-q="${qi}" data-g="${gi}" data-gkey="frameCount" type="number" min="1" max="30" value="${esc(g.frameCount)}"></label>
+        <label><input data-q="${qi}" data-g="${gi}" data-gkey="shortAnswer" type="checkbox" ${g.shortAnswer?'checked':''} style="width:auto">短答として横並び</label>
         <label>1つの解答欄に書く答えの数<input data-q="${qi}" data-g="${gi}" data-gkey="itemsPerFrame" type="number" min="1" max="10" value="${esc(g.itemsPerFrame)}"></label>
         <p class="muted">例：1つの解答欄に「階層」と「はたらき」を書く場合は2。記録用の情報で、解答欄の形は変わりません。</p>
         <label>高さ（行）<input data-q="${qi}" data-g="${gi}" data-gkey="height" type="number" min="1" max="10" value="${esc(g.height)}"></label>
@@ -371,7 +376,7 @@
       const key=input.dataset.qkey||input.dataset.gkey;
       if(key==='labels') target.labels=input.value.trim()?input.value.split(',').map(x=>x.trim()):[];
       else if(key==='weights') target.weights=input.value.trim()?input.value.split(',').map(x=>x.trim()):[];
-      else if(key==='reviewed') target.reviewed=input.checked;
+      else if(key==='reviewed'||key==='shortAnswer') target[key]=input.checked;
       else target[key]=input.value;
     });
     draft.forEach((q,qi)=>{
@@ -388,7 +393,12 @@
     const selected = new Set(Array.from(byId('documentPreview').querySelectorAll('[data-select-q]:checked'))
       .map(input => Number(input.dataset.selectQ)));
     if (!selected.size) throw new Error('出力する大問を1件以上選んでください。');
-    const draft=readDocumentDraft().filter((_, index) => selected.has(index))
+    const draft=readDocumentDraft().map((q,index)=>{
+      if(!selected.has(index)) return q;
+      const preview=answerPreviews.find(item=>item.index===index);
+      if(!preview?.layouts) throw new Error(`大問${q.number}のプレビューを確認してください。`);
+      return {...q,answerLayout:chosenAnswerLayout(preview)};
+    }).filter((_, index) => selected.has(index))
       .map(({order, ...question}) => question);
     draft.forEach(q=>{
       const total=q.groups.reduce((n,g)=>n+Number(g.frameCount),0);
@@ -410,31 +420,62 @@
     });
     return draft;
   }
+  function hasPackedPreview(question) {
+    return question.layouts.packed.lines.length < question.layouts.vertical.lines.length;
+  }
+  function chosenAnswerLayout(question) {
+    if (!hasPackedPreview(question)) return 'vertical';
+    return answerLayoutChoices.get(question.index) || 'packed';
+  }
   function renderAnswerPreview(questions) {
     const container=byId('answerPreview');
     container.classList.remove('hidden');
     container.innerHTML='<strong>解答欄プレビュー</strong><p class="muted">枠の横幅は出力シートと同じ列分割で表示します。</p>'+
-      questions.map(q=>`<div class="preview-question">
+      questions.map(q=>{
+        if(!q.layouts) return `<div class="preview-question"><strong>大問 ${esc(q.number)}</strong>
+          <p class="preview-error">${esc(q.error || q.groups.filter(g=>g.error).map(g=>g.path+'：'+g.error).join('／'))}</p></div>`;
+        const selected=chosenAnswerLayout(q), layout=q.layouts[selected];
+        return `<div class="preview-question">
         <strong>大問 ${esc(q.number)}</strong>
-        ${q.error?`<p class="preview-error">${esc(q.error)}</p>`:
-          `<span class="muted">　${esc(q.totalFrames == null?'要修正':q.totalFrames+'枠')}</span>
-          ${q.groups.map(g=>`<div class="preview-scroll">
-            <div class="muted">${esc(g.path)}：${esc(g.pattern)}・${esc(g.frameCount)}枠</div>
-            ${g.error?`<p class="preview-error">${esc(g.error)}</p>`:
-              `<div class="preview-row" style="grid-template-columns:repeat(${q.width},20px);width:${q.width*20}px">
-                ${g.boxes.map(box=>`<div class="preview-cell ${box.kind==='number'?'preview-number':box.kind==='label'?'preview-label':''}" style="grid-column:span ${box.width};height:${g.height*20}px" title="${esc(box.value)}">${esc(box.value)}</div>`).join('')}
-              </div>`}
-          </div>`).join('')}`}
-      </div>`).join('');
+        <label>解答欄の並べ方<select id="answerLayout${q.index}" data-answer-layout="${q.index}">
+          <option value="packed" ${selected==='packed'?'selected':''} ${hasPackedPreview(q)?'':'disabled'}>横並び（入りきらなければ折り返し）</option>
+          <option value="vertical" ${selected==='vertical'?'selected':''}>小問ごとに改行</option>
+        </select></label>
+        ${hasPackedPreview(q)?'':'<p class="muted">横に並べられる短答がないか、解答欄の幅が足りません。</p>'}
+        <p class="muted">${q.totalFrames}枠・解答欄${layout.lines.length}段・見出し込み${layout.height}行</p>
+        ${layout.lines.map(line=>`<div class="preview-scroll">
+          <div class="muted">${esc(line.paths.join('、'))}</div>
+          <div class="preview-row" style="grid-template-columns:repeat(${q.width},20px);width:${q.width*20}px">
+            ${line.boxes.map(box=>`<div class="preview-cell ${box.kind==='number'?'preview-number':box.kind==='label'?'preview-label':''}" style="grid-column:span ${box.width};height:${line.height*20}px" title="${esc(box.value)}">${esc(box.value)}</div>`).join('')}
+          </div>
+        </div>`).join('')}
+      </div>`;
+      }).join('');
   }
+  byId('answerPreview').addEventListener('change', event=>{
+    const index=Number(event.target.dataset.answerLayout);
+    if(!Number.isInteger(index) || !answerPreviews.length) return;
+    answerLayoutChoices.set(index,event.target.value);
+    placementRevision++;
+    byId('placementChoice').classList.add('hidden');
+    byId('documentSave').disabled = placementPending;
+    renderAnswerPreview(answerPreviews);
+    byId('answerLayout'+index).focus();
+  });
   function scheduleAnswerPreview() {
     const revision=++previewRevision;
     clearTimeout(previewTimer);
     if (!analyzed.length) return;
+    answerPreviews = [];
+    byId('documentSave').disabled = true;
     previewTimer=setTimeout(()=>{
       const draft=readDocumentDraft();
       google.script.run.withSuccessHandler(result=>{
-        if(revision===previewRevision) renderAnswerPreview(result);
+        if(revision===previewRevision) {
+          answerPreviews = result;
+          renderAnswerPreview(result);
+          if(!placementPending) byId('documentSave').disabled = false;
+        }
       }).withFailureHandler(e=>{
         if(revision===previewRevision) {
           byId('answerPreview').classList.remove('hidden');
@@ -454,7 +495,6 @@
   function updateDocumentPreview() {
     placementRevision++;
     byId('placementChoice').classList.add('hidden');
-    if (!placementPending) byId('documentSave').disabled = false;
     refreshDocumentTotals();
     scheduleAnswerPreview();
   }
@@ -464,6 +504,8 @@
     placementRevision++;
     const hadAnalysis=analyzed.length>0;
     analysisRevision++; previewRevision++; clearTimeout(previewTimer);
+    answerLayoutChoices.clear();
+    answerPreviews = [];
     analyzed=[]; byId('documentPreview').innerHTML='';
     byId('answerPreview').innerHTML=''; byId('answerPreview').classList.add('hidden');
     byId('documentSave').disabled=true;
@@ -473,7 +515,7 @@
   byId('documentSource').addEventListener('input', invalidateDocumentAnalysis);
   byId('documentFallbackNumber').addEventListener('input', invalidateDocumentAnalysis);
   function saveAnalyzedDocument() {
-    if (placementPending || deletePending) return;
+    if (placementPending || deletePending || !answerPreviews.length) return;
     let payload;
     try {payload={questions:collectDocumentInput(),previewOnly:true};}catch(e){failure(e);return;}
     byId('documentSave').disabled=true; message('出力する配置を検証中…');
@@ -522,7 +564,7 @@
       placementRevision++;
       panel.classList.add('hidden');
       message('配置を取り消しました。');
-      if (!basic && !editing) byId('documentSave').disabled = placementPending;
+      if (!basic && !editing) byId('documentSave').disabled = placementPending || !answerPreviews.length;
     };
     panel.appendChild(cancel);
     if (editing) {
@@ -594,7 +636,7 @@
       console.info(JSON.stringify({operation: phase, event:timedOut ? 'late' : 'complete', durationMs}));
       clearTimeout(timer); placementPending = false;
       if (revision !== placementRevision && (payload.previewOnly || typeof result !== 'string')) {
-        if (!basic && !editing) byId('documentSave').disabled = !analyzed.length;
+        if (!basic && !editing) byId('documentSave').disabled = !answerPreviews.length;
         return;
       }
       if(result&&result.conflict) {
@@ -610,10 +652,11 @@
       message(result + (payload.previewOnly ? '' : '\n配置処理の応答時間：' + durationMs + 'ms（目標：3500ms以内）'));
       if (!basic && !editing && revision === placementRevision && !payload.previewOnly) {
         analyzed=[];byId('documentPreview').innerHTML='';
+        answerPreviews=[];answerLayoutChoices.clear();
         byId('answerPreview').innerHTML='';byId('answerPreview').classList.add('hidden');
       }
       loadParts();
-      if (!basic && !editing) byId('documentSave').disabled = !analyzed.length;
+      if (!basic && !editing) byId('documentSave').disabled = !answerPreviews.length;
     }).withFailureHandler(e=>{
       console.info(JSON.stringify({operation: phase, event:'failed', durationMs:Math.round(performance.now()-started)}));
       clearTimeout(timer);
@@ -624,7 +667,7 @@
             numbers:(payload.questions || []).map(question => String(question.number))});
         } else failure(e);
       }
-      if (!basic && !editing) byId('documentSave').disabled = !analyzed.length;
+      if (!basic && !editing) byId('documentSave').disabled = !answerPreviews.length;
     });
     if (editing) {
       const data = {...payload.editPart, previewOnly:payload.previewOnly,

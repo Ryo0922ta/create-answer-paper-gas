@@ -500,7 +500,9 @@ function outputPlan_(previous, next, grid) {
 
 function outputPlanSignature_(plan) {
   return JSON.stringify(plan.additions.map(function (entry) {
-    return [entry.part.kind, entry.part.kind === 'question' ? entry.part.number : entry.part.type, entry.rect];
+    const value = [entry.part.kind, entry.part.kind === 'question' ? entry.part.number : entry.part.type, entry.rect];
+    if (entry.part.kind === 'question' && entry.part.answerLayout === 'packed') value.push('packed');
+    return value;
   }));
 }
 
