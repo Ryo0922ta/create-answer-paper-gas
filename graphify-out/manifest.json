@@ -1,0 +1,134 @@
+{
+  ".clasp.json": {
+    "mtime": 1795248441.4630191,
+    "seen": 1796360405.889674,
+    "ast_hash": "9f41e48828f041bd3a72162c4c2bb29a",
+    "semantic_hash": ""
+  },
+  "src/ActionButtons.js": {
+    "mtime": 1795248441.4640744,
+    "seen": 1796360405.889677,
+    "ast_hash": "0c4f714c0547c268d556bf794359eb6a",
+    "semantic_hash": ""
+  },
+  "src/AnswerSheetGenerator.js": {
+    "mtime": 1795620920.6718624,
+    "seen": 1796360405.8896792,
+    "ast_hash": "83cf3ebd36640433034d617ec55115af",
+    "semantic_hash": ""
+  },
+  "src/DocumentAnalysis.js": {
+    "mtime": 1795620920.802556,
+    "seen": 1796360405.88968,
+    "ast_hash": "b14d5e684a8980ee68f168a69955d68e",
+    "semantic_hash": ""
+  },
+  "src/DraftState.js": {
+    "mtime": 1795620891.4853697,
+    "seen": 1796360405.8896809,
+    "ast_hash": "201687a6888c868f29db1ad98f9c38f7",
+    "semantic_hash": ""
+  },
+  "src/Logging.js": {
+    "mtime": 1795248441.467532,
+    "seen": 1796360405.8896818,
+    "ast_hash": "77146c5bf6c0fc17eff3a99933e4d232",
+    "semantic_hash": ""
+  },
+  "src/OutputUpdate.js": {
+    "mtime": 1795620725.452301,
+    "seen": 1796360405.889683,
+    "ast_hash": "0bc4139d314a00cf445dbbd49cffb38c",
+    "semantic_hash": ""
+  },
+  "src/PerformanceBenchmark.js": {
+    "mtime": 1795248441.4706557,
+    "seen": 1796360405.889684,
+    "ast_hash": "c122981e73ca441cc2da1794099edb79",
+    "semantic_hash": ""
+  },
+  "src/appsscript.json": {
+    "mtime": 1795248441.471039,
+    "seen": 1796360405.889684,
+    "ast_hash": "1c84c3939eadee23a80c744afa3b1d10",
+    "semantic_hash": ""
+  },
+  "tests/answer-preview-cases.js": {
+    "mtime": 1795620920.8863885,
+    "seen": 1796360405.889685,
+    "ast_hash": "5beee2ba30b749d0716d1bfa28a8ef8c",
+    "semantic_hash": ""
+  },
+  "tests/document-analysis-cases.js": {
+    "mtime": 1795533480.698028,
+    "seen": 1796360405.889686,
+    "ast_hash": "b6b74cb4509b014b8600be6ec987728d",
+    "semantic_hash": ""
+  },
+  "tests/draft-workflow-cases.js": {
+    "mtime": 1795248441.473301,
+    "seen": 1796360405.889687,
+    "ast_hash": "07daffb91a96856bd0c83aac09595520",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/document-analysis-cases.json": {
+    "mtime": 1795533438.5306172,
+    "seen": 1796360405.889688,
+    "ast_hash": "ab290a4eaebd13e256645c577bb89870",
+    "semantic_hash": ""
+  },
+  "tests/logging-cases.js": {
+    "mtime": 1795248441.4739673,
+    "seen": 1796360405.8896892,
+    "ast_hash": "c420e5fda5cacb0486ad6828be22ab18",
+    "semantic_hash": ""
+  },
+  "tests/output-update-cases.js": {
+    "mtime": 1795620891.6243472,
+    "seen": 1796360405.8896902,
+    "ast_hash": "19d1f8c905f65002543d51eea5e3fad6",
+    "semantic_hash": ""
+  },
+  "tests/placement-performance-cases.js": {
+    "mtime": 1795248441.475575,
+    "seen": 1796360405.8896902,
+    "ast_hash": "d87a50b23e9943cd0a31bf3300633828",
+    "semantic_hash": ""
+  },
+  "tests/placement-timeout-cases.js": {
+    "mtime": 1795620862.2837508,
+    "seen": 1796360405.8896909,
+    "ast_hash": "bc20904ec78bc99643049523794e1712",
+    "semantic_hash": ""
+  },
+  "tests/setup-sheets-cases.js": {
+    "mtime": 1795248441.476314,
+    "seen": 1796360405.8896918,
+    "ast_hash": "2dac7890cd227f85fe7570d23c908d92",
+    "semantic_hash": ""
+  },
+  "\u30b5\u30f3\u30d7\u30eb\u554f\u984c/IT\u5206\u91ce_\u554f\u984c\u69cb\u9020_\u8a73\u7d30\u7248.json": {
+    "mtime": 1795248441.476943,
+    "seen": 1796360405.889693,
+    "ast_hash": "845db9ddf069f0355c19bcbecac7bee4",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1795287792.5072033,
+    "seen": 1796360405.889694,
+    "ast_hash": "158bcd80ce9707421cad2f81a8f71bc0",
+    "semantic_hash": ""
+  },
+  "src/DeletePartDialog.html": {
+    "mtime": 1795248441.4653542,
+    "seen": 1796360405.889695,
+    "ast_hash": "8f11f2e1f6ac2555f7c18cb157ce3f71",
+    "semantic_hash": ""
+  },
+  "src/PartEditor.html": {
+    "mtime": 1795620891.5595868,
+    "seen": 1796360405.889695,
+    "ast_hash": "161fc0447c0e0d8478366ed6153310e9",
+    "semantic_hash": ""
+  }
+}
