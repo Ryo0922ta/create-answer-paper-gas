@@ -48,8 +48,12 @@ function compactGroup(group) {
 
 // Apps Script の解析関数だけをローカルの隔離された文脈で実行する。
 const context = vm.createContext({});
-['Logging.js', 'AnswerSheetGenerator.js', 'DocumentAnalysis.js'].forEach(function (file) {
-  vm.runInContext(fs.readFileSync(path.join(root, 'src', file), 'utf8'), context, { filename: file });
+[
+  'Logging.js',
+  'questions/AnswerLayout.js',
+  'questions/DocumentAnalysis.js',
+].forEach(function (file) {
+  vm.runInContext(fs.readFileSync(path.join(root, 'backend', file), 'utf8'), context, { filename: file });
 });
 
 const differences = [];

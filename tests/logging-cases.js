@@ -9,8 +9,13 @@ const context = vm.createContext({
     [level, message => logs.push({ level, ...JSON.parse(message) })])),
 });
 const root = path.resolve(__dirname, '..');
-for (const file of ['Logging.js', 'AnswerSheetGenerator.js', 'DocumentAnalysis.js', 'DraftState.js']) {
-  vm.runInContext(fs.readFileSync(path.join(root, 'src', file), 'utf8'), context, { filename: file });
+for (const file of [
+  'Logging.js',
+  'questions/DocumentAnalysis.js',
+  'parts/PartEditing.js',
+  'parts/BasicParts.js',
+]) {
+  vm.runInContext(fs.readFileSync(path.join(root, 'backend', file), 'utf8'), context, { filename: file });
 }
 const sensitive = '秘密の問題文';
 const candidate = context.analyzeDocumentText('大問1\n(1) ' + sensitive);

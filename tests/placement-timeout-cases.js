@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const html = fs.readFileSync(require('node:path').join(__dirname, '../src/PartEditor.html'), 'utf8');
+const html = fs.readFileSync(require('node:path').join(__dirname, '../frontend/js/PartEditor.js.html'), 'utf8');
 const start = html.indexOf('  function submitPlacement(payload) {');
 const choiceStart = html.indexOf('  function showPlacementChoice(payload, result) {');
 const end = html.indexOf('\n  loadParts();\n  loadBasicTemplates();', start);

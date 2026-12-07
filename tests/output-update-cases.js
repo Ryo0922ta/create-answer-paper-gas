@@ -4,15 +4,26 @@ const path = require('node:path');
 const vm = require('node:vm');
 const context = vm.createContext({});
 context.withOperationLog_ = (_operation, action) => action();
-const root = path.resolve(__dirname, '..');
-for (const file of ['AnswerSheetGenerator.js', 'OutputUpdate.js', 'DraftState.js']) {
-  vm.runInContext(fs.readFileSync(path.join(root, 'src', file), 'utf8'), context);
+const root = path.resolve(__dirname, '..', 'backend');
+const outputFiles = [
+  'AnswerSheetConfig.js',
+  'questions/AnswerLayout.js',
+  'parts/PartEditing.js',
+  'sheets/SheetRanges.js',
+  'sheets/OutputSheet.js',
+  'output/PlacementPlan.js',
+  'parts/BasicParts.js',
+  'parts/PartDeletion.js',
+  'output/OutputUpdate.js',
+];
+for (const file of outputFiles) {
+  vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context);
 }
 const blank = { rows: [], merges: [] };
 {
   const app = vm.createContext({withOperationLog_: (_name, action) => action(), logEvent_() {}});
-  for (const file of ['AnswerSheetGenerator.js', 'OutputUpdate.js', 'DraftState.js']) {
-    vm.runInContext(fs.readFileSync(path.join(root, 'src', file), 'utf8'), app);
+  for (const file of outputFiles) {
+    vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), app);
   }
   const types = ['考査見出し', '得点枠', '年組氏名欄'];
   let draftReads = 0, templateReads = 0, wholeReads = 0, cacheReads = 0, writes = 0, saved;
@@ -90,8 +101,8 @@ const blank = { rows: [], merges: [] };
 }
 {
   const app = vm.createContext({withOperationLog_: (_name, action) => action(), logEvent_() {}});
-  for (const file of ['AnswerSheetGenerator.js', 'OutputUpdate.js', 'DraftState.js', 'DocumentAnalysis.js']) {
-    vm.runInContext(fs.readFileSync(path.join(root, 'src', file), 'utf8'), app);
+  for (const file of [...outputFiles, 'questions/DocumentAnalysis.js', 'questions/QuestionPlacement.js']) {
+    vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), app);
   }
   const sheet = {getName: () => '出力', getSheetId: () => 7};
   const basicRows = [
@@ -254,8 +265,8 @@ const blank = { rows: [], merges: [] };
       withOperationLog_: (_operation, action) => action(),
       logEvent_() {},
     });
-    for (const file of ['AnswerSheetGenerator.js', 'OutputUpdate.js']) {
-      vm.runInContext(fs.readFileSync(path.join(root, 'src', file), 'utf8'), updateContext);
+    for (const file of outputFiles) {
+      vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), updateContext);
     }
     const requests = [];
     updateContext.SpreadsheetApp = {getActiveSpreadsheet:() => ({
@@ -581,7 +592,9 @@ draftWrites = 0;
 assert.throws(() => context.updateOutputParts_({parts: []}, {parts: [other]}), /変更履歴/);
 
 // 新規ファイルで基本パーツを保持しながら、問題文の解析から大問を追加する。
-vm.runInContext(fs.readFileSync(path.join(root, 'src', 'DocumentAnalysis.js'), 'utf8'), context);
+for (const file of ['questions/DocumentAnalysis.js', 'questions/QuestionPlacement.js']) {
+  vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context);
+}
 const baseName = { ...namePart, outputState: { rect: {row:48,column:52,width:20,height:4},
   fingerprint: context.outputFingerprint_(blank, {row:48,column:52,width:20,height:4}) } };
 const baseScore = { ...scorePart, outputState: { rect: {row:44,column:52,width:15,height:4},
@@ -592,7 +605,7 @@ context.withDraftLock_ = action => action();
 context.Utilities = { getUuid: (() => { let i = 0; return () => 'new-' + (++i); })() };
 context.outputReadGrid_ = () => blank;
 // 上の復旧テスト用モックを元の配置ロジックに戻す。
-vm.runInContext(fs.readFileSync(path.join(root, 'src', 'OutputUpdate.js'), 'utf8'), context);
+vm.runInContext(fs.readFileSync(path.join(root, 'output/PlacementPlan.js'), 'utf8'), context);
 context.outputReadGrid_ = () => blank;
 context.commitDraft_ = (draft, signature) => {
   context.validateDraft_(draft);

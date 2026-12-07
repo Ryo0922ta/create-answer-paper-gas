@@ -14,8 +14,14 @@ const source = Object.entries(sample.questions).map(function ([major, rows]) {
 }).join('\n');
 
 const context = vm.createContext({});
-['Logging.js', 'AnswerSheetGenerator.js', 'DocumentAnalysis.js'].forEach(function (file) {
-  vm.runInContext(fs.readFileSync(path.join(root, 'src', file), 'utf8'), context, { filename: file });
+[
+  'Logging.js',
+  'questions/AnswerLayout.js',
+  'questions/DocumentAnalysis.js',
+  'parts/PartEditing.js',
+  'sheets/OutputSheet.js',
+].forEach(function (file) {
+  vm.runInContext(fs.readFileSync(path.join(root, 'backend', file), 'utf8'), context, { filename: file });
 });
 
 const candidates = context.analyzeDocumentText(source);

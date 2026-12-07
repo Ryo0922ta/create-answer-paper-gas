@@ -1,13 +1,3 @@
-/** 出力シートで編集中の内容。設定シートとは独立して保持する。 */
-const DRAFT = {
-  sheetName: '配置データ',
-  legacySheetName: '作業データ',
-  version: 'answer-paper-draft-v1',
-  chunkSize: 20000,
-  basicHeaderRow: 64,
-  basicFirstRow: 65,
-};
-
 function withDraftLock_(callback) {
   const lock = LockService.getDocumentLock();
   if (!lock.tryLock(30000)) {
@@ -15,67 +5,6 @@ function withDraftLock_(callback) {
     throw new Error('別の更新中です。少し待ってください。');
   }
   try { return callback(); } finally { lock.releaseLock(); }
-}
-
-function draftSheet_(ss, create) {
-  let sheet = ss.getSheetByName(DRAFT.sheetName);
-  const legacy = ss.getSheetByName(DRAFT.legacySheetName);
-  if (sheet && legacy) {
-    throw new Error('「配置データ」と旧「作業データ」が両方あります。内容を確認してください。');
-  }
-  if (legacy) {
-    legacy.setName(DRAFT.sheetName);
-    sheet = legacy;
-  }
-  if (!sheet && create) {
-    sheet = ss.insertSheet(DRAFT.sheetName);
-  }
-  if (sheet && sheet.isSheetHidden()) sheet.showSheet();
-  return sheet;
-}
-
-function readDraft_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = draftSheet_(ss, false);
-  if (!sheet) {
-    const draft = initialDraft_(ss);
-    writeDraft_(draft);
-    logEvent_('info', 'draft_read', 'initialized', draftLogCounts_(draft));
-    return draft;
-  }
-  const header = sheet.getRange('A1:B1').getValues()[0];
-  if (header[0] !== DRAFT.version) {
-    throw new Error('「配置データ」シートが別の形式です。内容を確認してください。');
-  }
-  const count = Number(header[1]);
-  if (!Number.isInteger(count) || count < 1 || count > 100) {
-    throw new Error('作業データの形式を確認してください。');
-  }
-  const raw = sheet.getRange(2, 1, count, 1).getValues()
-    .map(function (row) { return String(row[0] || ''); }).join('');
-  let draft;
-  try { draft = JSON.parse(raw); }
-  catch (_) { throw new Error('作業データを読み取れません。'); }
-  if (!draft || !Array.isArray(draft.parts)) throw new Error('作業データの形式を確認してください。');
-  logEvent_('info', 'draft_read', 'loaded', draftLogCounts_(draft));
-  return draft;
-}
-
-function initialDraft_(ss) {
-  return { parts: [] };
-}
-
-function writeDraft_(draft) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = draftSheet_(ss, true);
-  const raw = JSON.stringify(draft);
-  const chunks = raw.match(new RegExp('[\\s\\S]{1,' + DRAFT.chunkSize + '}', 'g')) || [''];
-  if (chunks.length > 100) throw new Error('作業データが大きすぎます。');
-  ensureSize_(sheet, chunks.length + 1, 2);
-  const previous = Number(sheet.getRange('B1').getValue()) || 0;
-  sheet.getRange(2, 1, Math.max(previous, chunks.length, 1), 1).clearContent();
-  sheet.getRange(2, 1, chunks.length, 1).setValues(chunks.map(function (chunk) { return [chunk]; }));
-  sheet.getRange('A1:B1').setValues([[DRAFT.version, chunks.length]]);
 }
 
 function validateDraft_(draft) {
@@ -136,6 +65,13 @@ function commitDraft_(draft, expectedSignature, previousDraft, selectedRemoval) 
   }, function () { return draftLogCounts_(draft); });
 }
 
+/**
+ * 編集対象のパーツ一覧を取得
+ */
+function getEditableParts() {
+  return getDraftEditableParts_();
+}
+
 function getDraftEditableParts_() {
   return readDraft_().parts.slice().sort(function (a, b) { return a.order - b.order; })
     .map(function (part) {
@@ -159,82 +95,46 @@ function getDraftEditableParts_() {
     });
 }
 
-function listBasicTemplates() {
-  const basic = getBasicSheet_();
-  const rows = basic.getRange(EXAM.basicStartRow, 1, EXAM.basicRowCount, 7).getValues();
-  return ['考査見出し', '年組氏名欄', '得点枠'].map(function (type) {
-    const index = rows.findIndex(function (row) { return String(row[2] || '').trim() === type; });
-    const values = index >= 0 ? rows[index] : [];
-    const cell = String(values[1] == null ? '' : values[1]).trim();
-    return { type: type, sourceRow: index >= 0 ? EXAM.basicStartRow + index : '',
-      placementCell: /^\d+$/.test(cell) ? '' : cell.toUpperCase(),
-      text: String(values[3] || ''), width: Number(values[4]) || 33,
-      height: Number(values[5]) || (type === '考査見出し' ? 2 : 4),
-      gap: values[6] === '' || values[6] === undefined ? 1 : Number(values[6]) };
-  });
+function getSelectedOutputCell() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getActiveSheet();
+  const ranges = sheet.getActiveRangeList();
+  const selected = ranges && ranges.getRanges();
+  if (sheet.getName() !== EXAM.outputSheetName || !selected || selected.length !== 1 ||
+      selected[0].getNumRows() !== 1 || selected[0].getNumColumns() !== 1) {
+    throw new Error('出力シートで左上にしたいセルを１つ選択してください。');
+  }
+  return selected[0].getA1Notation();
 }
 
-function basicPartFromTemplate_(template, sheetRow, order, placementCell) {
-  const part = { id: Utilities.getUuid(), kind: 'basic', sheetRow: sheetRow,
-    sourceRow: template.sourceRow, order: order, type: template.type,
-    text: template.text, width: template.width, height: template.height, gap: template.gap };
-  const requestedCell = String(placementCell == null ? template.placementCell || '' : placementCell).trim();
-  if (requestedCell) part.placementCell = requestedCell;
-  return part;
-}
-
-function addBasicPart(type, previewOnly, expectedSignature, placementCell) {
-  return withOperationLog_('add_basic', function () {
-    return addBasicPartLogged_(type, previewOnly, expectedSignature, placementCell);
-  });
-}
-
-function addBasicPartLogged_(type, previewOnly, expectedSignature, placementCell) {
+function unregisterChangedPart(id) {
   return withDraftLock_(function () {
-    const template = listBasicTemplates().find(function (item) { return item.type === type; });
-    if (!template) throw new Error('基本パーツの種類を選んでください。');
-    const previous = readDraft_();
-    const draft = JSON.parse(JSON.stringify(previous));
-    const nextOrder = draft.parts.reduce(function (max, part) { return Math.max(max, part.order); }, 0) + 1;
-    const part = basicPartFromTemplate_(template, draft.parts.length + 1, nextOrder, placementCell);
-    draft.parts.push(part);
-    if (previewOnly === true) {
-      const output = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(EXAM.outputSheetName);
-      if (!output) throw new Error('「出力」シートがありません。');
-      validateDraft_(draft);
-      const manualRequired = {manualRequired:true};
-      let grid;
-      if (part.placementCell || outputUsesBasicBottomRight_(previous, part)) {
-        const rect = outputRequestedRect_(part) || outputBasicBottomRightRect_(part);
-        const occupied = previous.parts.map(outputRect_).filter(Boolean);
-        if (!outputVacant_({rows:[], merges:[]}, rect, occupied)) {
-          if (!part.placementCell) return manualRequired;
-          throw outputPlacementError_(part, rect);
-        }
-        grid = outputReadRanges_(output, [rect]);
-        if (!part.placementCell && !outputVacant_(grid, rect, occupied)) return manualRequired;
-      } else {
-        grid = outputCachedGrid_(output);
-        if (!grid) {
-          grid = outputReadGrid_(output);
-          outputCache_(output, grid);
-        }
-      }
-      let plan;
-      try {
-        plan = withOperationLog_('placement_plan', function () { return outputPlan_(previous, draft, grid); });
-      } catch (error) {
-        if (!part.placementCell && error.message === '新しいパーツを配置できる空きがありません。出力シートを確認してください。') return manualRequired;
-        throw error;
-      }
-      const range = outputA1_(plan.additions[0].rect);
-      logEvent_('info', 'add_basic', 'candidate', { range: range });
-      return { placementPreview:true, range:range, signature:outputPlanSignature_(plan) };
-    }
-    if (!expectedSignature) throw new Error('配置候補を確認してください。');
-    commitDraft_(draft, expectedSignature, previous);
-    return template.type + 'を出力に配置しました。';
+    const draft = readDraft_();
+    const index = draft.parts.findIndex(function (p) { return p.id === id; });
+    if (index < 0) throw new Error('対象パーツが見つかりません。再読み込みしてください。');
+    const part = draft.parts[index], rect = outputRect_(part);
+    if (!rect || !part.outputState.fingerprint) throw new Error('対象パーツの状態を確認できません。');
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(EXAM.outputSheetName);
+    if (!sheet) throw new Error('出力シートが見つかりません。');
+    const grid = outputReadRanges_(sheet, [rect]);
+    if (outputFingerprint_(grid, rect) === part.outputState.fingerprint) throw new Error('出力と作業データが一致しているため登録解除できません。削除ボタンを使ってください。');
+    draft.parts.splice(index, 1);
+    writeDraft_(draft);
+    return '作業データの登録を解除しました。出力シートは変更していません。';
   });
+}
+
+/**
+ * パーツ編集ダイアログの基本パーツ変更を作業データと出力へ反映する。
+ */
+function updateEditablePart(data) {
+  return withOperationLog_('edit_basic', function () {
+    return updateEditablePartLogged_(data);
+  });
+}
+
+function updateEditablePartLogged_(data) {
+  return updateDraftBasicPart_(data);
 }
 
 function updateDraftBasicPart_(data) {
@@ -250,6 +150,17 @@ function updateDraftBasicPart_(data) {
     part.text = String(data.text || '');
     return applyDraftPartEdit_(data, previous, draft, part, '基本パーツを更新しました。');
   });
+}
+
+/** モーダルで編集した大問は作業データと出力だけに反映する。 */
+function updateQuestionWithDetails(data) {
+  return withOperationLog_('edit_question', function () {
+    return updateQuestionWithDetailsLogged_(data);
+  });
+}
+
+function updateQuestionWithDetailsLogged_(data) {
+  return updateDraftQuestion_(data);
 }
 
 function updateDraftQuestion_(data) {
@@ -318,6 +229,19 @@ function applyDraftPartEdit_(data, previous, draft, part, message) {
   return message;
 }
 
+/**
+ * 選択パーツを複製
+ */
+function duplicateEditablePart(id) {
+  return withOperationLog_('duplicate_part', function () {
+    return duplicateEditablePartLogged_(id);
+  });
+}
+
+function duplicateEditablePartLogged_(id) {
+  return duplicateDraftPart_(id);
+}
+
 function duplicateDraftPart_(id) {
   return withDraftLock_(function () {
     const draft = readDraft_();
@@ -340,19 +264,17 @@ function duplicateDraftPart_(id) {
   });
 }
 
-function deleteDraftPart_(id, expectedRevision, rect) {
-  return withDraftLock_(function () {
-    const draft = readDraft_();
-    const index = draft.parts.findIndex(function (part) { return part.id === id; });
-    if (index < 0) throw new Error('削除するパーツが見つかりません。');
-    if (expectedRevision && deletePartRevision_(draft.parts[index]) !== expectedRevision) {
-      throw new Error('確認後に削除対象が変更されました。パーツ一覧を再確認してください。');
-    }
-    const previous = JSON.parse(JSON.stringify(draft));
-    draft.parts.splice(index, 1);
-    commitDraft_(draft, null, previous, rect ? {partId:id, rect:rect} : undefined);
-    return 'パーツを出力から削除しました。';
+/**
+ * 選択パーツの順番を上下に変更
+ */
+function moveEditablePart(id, direction) {
+  return withOperationLog_('move_part', function () {
+    return moveEditablePartLogged_(id, direction);
   });
+}
+
+function moveEditablePartLogged_(id, direction) {
+  return moveDraftPart_(id, direction);
 }
 
 function moveDraftPart_(id, direction) {
@@ -372,3 +294,45 @@ function moveDraftPart_(id, direction) {
   });
 }
 
+function requiredInteger_(value, name, minimum, maximum) {
+  const number = Number(value);
+
+  if (
+    value === "" ||
+    value === null ||
+    !Number.isInteger(number) ||
+    number < minimum ||
+    number > maximum
+  ) {
+    throw new Error(
+      `${name}は${minimum}～${maximum}の整数で入力してください。`
+    );
+  }
+
+  return number;
+}
+
+function optionalInteger_(
+  value,
+  defaultValue,
+  name,
+  minimum,
+  maximum
+) {
+  if (value === "" || value === null) {
+    return defaultValue;
+  }
+
+  return requiredInteger_(
+    value,
+    name,
+    minimum,
+    maximum
+  );
+}
+
+function partName_(part) {
+  return part.kind === "basic"
+    ? `基本パーツ ${part.sheetRow} 行目「${part.type}」`
+    : `大問 ${part.sheetRow} 行目「${part.number}」`;
+}

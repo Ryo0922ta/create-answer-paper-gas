@@ -3,8 +3,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const context = vm.createContext({});
-for (const file of ['AnswerSheetGenerator.js', 'OutputUpdate.js', 'DraftState.js']) {
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8'), context);
+for (const file of [
+  'AnswerSheetConfig.js',
+  'setup/SetupSheets.js',
+  'parts/BasicParts.js',
+  'parts/PartEditing.js',
+  'questions/AnswerLayout.js',
+  'output/PlacementPlan.js',
+  'sheets/SheetRanges.js',
+]) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'backend', file), 'utf8'), context);
 }
 let basicHeading = '順番', headingWrites = 0;
 let templateRows = [], templateReads = 0;

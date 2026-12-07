@@ -1,0 +1,4 @@
+**/**
+!appsscript.json
+!backend/**/*.{js,gs}
+!frontend/**/*.html

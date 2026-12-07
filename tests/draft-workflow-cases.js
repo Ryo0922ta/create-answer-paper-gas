@@ -97,8 +97,13 @@ const context = vm.createContext({
   console,
 });
 const root = path.resolve(__dirname, '..');
-for (const file of ['Logging.js', 'AnswerSheetGenerator.js', 'DocumentAnalysis.js', 'DraftState.js']) {
-  vm.runInContext(fs.readFileSync(path.join(root, 'src', file), 'utf8'), context, { filename: file });
+for (const file of [
+  'Logging.js',
+  'AnswerSheetConfig.js',
+  'sheets/SheetRanges.js',
+  'sheets/DraftSheet.js',
+]) {
+  vm.runInContext(fs.readFileSync(path.join(root, 'backend', file), 'utf8'), context, { filename: file });
 }
 // 設定シートがなくても空の作業状態を開始できる。
 book.sheets.delete('設定');
@@ -114,7 +119,7 @@ assert.equal(old.isSheetHidden(), false);
 book.insertSheet('作業データ');
 assert.throws(() => context.readDraft_(), /両方あります/);
 book.sheets.delete('作業データ');
-vm.runInContext(fs.readFileSync(path.join(root, 'src', 'ActionButtons.js'), 'utf8'), context);
+vm.runInContext(fs.readFileSync(path.join(root, 'backend', 'entrypoints/ActionButtons.js'), 'utf8'), context);
 const menus = [];
 context.removeLegacySheetButtons_ = () => {};
 context.SpreadsheetApp.getUi = () => ({ createMenu(name) {

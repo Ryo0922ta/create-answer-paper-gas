@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html><head><base target="_top"><?!= include_('frontend/css/DeletePartDialog.css'); ?></head><body>
+<p id="description">「<?= label ?>」（<?= range ?>）を出力から削除しますか？</p>
+<div id="actions"><button id="remove" type="button">削除</button><button id="cancel" type="button">キャンセル</button></div>
+<p id="status" role="status" aria-live="polite"></p>
+<button id="close" type="button" hidden>閉じる</button>
+<input id="operationId" type="hidden" value="<?= operationId ?>">
+<?!= include_('frontend/js/DeletePartDialog.js'); ?></body></html>
