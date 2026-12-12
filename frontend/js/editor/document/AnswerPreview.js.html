@@ -1,0 +1,96 @@
+<script>
+    let answerPreviews = [];
+    const answerLayoutChoices = new Map();
+    let previewTimer;
+    let previewRevision = 0;
+
+    function hasPackedPreview(question) {
+        return (
+            question.layouts.packed.lines.length <
+            question.layouts.vertical.lines.length
+        );
+    }
+    function chosenAnswerLayout(question) {
+        if (!hasPackedPreview(question)) return "vertical";
+        return answerLayoutChoices.get(question.index) || "packed";
+    }
+    function renderAnswerPreview(questions) {
+        const container = byId("answerPreview");
+        container.classList.remove("hidden");
+        container.innerHTML =
+            '<strong>解答欄プレビュー</strong><p class="muted">枠の横幅は出力シートと同じ列分割で表示します。</p>' +
+            questions
+                .map((q) => {
+                    if (!q.layouts)
+                        return `<div class="preview-question"><strong>大問 ${escapeHtml(q.number)}</strong>
+          <p class="preview-error">${escapeHtml(
+              q.error ||
+                  q.groups
+                      .filter((g) => g.error)
+                      .map((g) => g.path + "：" + g.error)
+                      .join("／"),
+          )}</p></div>`;
+                    const selected = chosenAnswerLayout(q),
+                        layout = q.layouts[selected];
+                    return `<div class="preview-question">
+        <strong>大問 ${escapeHtml(q.number)}</strong>
+        <label>解答欄の並べ方<select id="answerLayout${q.index}" data-answer-layout="${q.index}">
+          <option value="packed" ${selected === "packed" ? "selected" : ""} ${hasPackedPreview(q) ? "" : "disabled"}>横並び（入りきらなければ折り返し）</option>
+          <option value="vertical" ${selected === "vertical" ? "selected" : ""}>小問ごとに改行</option>
+        </select></label>
+        ${hasPackedPreview(q) ? "" : '<p class="muted">横に並べられる短答がないか、解答欄の幅が足りません。</p>'}
+        <p class="muted">${q.totalFrames}枠・解答欄${layout.lines.length}段・見出し込み${layout.height}行</p>
+        ${layout.lines
+            .map(
+                (line) => `<div class="preview-scroll">
+          <div class="muted">${escapeHtml(line.paths.join("、"))}</div>
+          <div class="preview-row" style="grid-template-columns:repeat(${q.width},20px);width:${q.width * 20}px">
+            ${line.boxes.map((box) => `<div class="preview-cell ${box.kind === "number" ? "preview-number" : box.kind === "label" ? "preview-label" : ""}" style="grid-column:span ${box.width};height:${line.height * 20}px" title="${escapeHtml(box.value)}">${escapeHtml(box.value)}</div>`).join("")}
+          </div>
+        </div>`,
+            )
+            .join("")}
+      </div>`;
+                })
+                .join("");
+    }
+
+    function changeAnswerLayout(event) {
+        const index = Number(event.target.dataset.answerLayout);
+        if (!Number.isInteger(index) || !answerPreviews.length) return;
+        answerLayoutChoices.set(index, event.target.value);
+        placementRevision++;
+        byId("placementChoice").classList.add("hidden");
+        byId("documentSave").disabled = placementPending;
+        renderAnswerPreview(answerPreviews);
+        byId("answerLayout" + index).focus();
+    }
+
+    function scheduleAnswerPreview() {
+        const revision = ++previewRevision;
+        clearTimeout(previewTimer);
+        if (!analyzed.length) return;
+        answerPreviews = [];
+        byId("documentSave").disabled = true;
+        previewTimer = setTimeout(() => {
+            const draft = readDocumentDraft();
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (revision === previewRevision) {
+                        answerPreviews = result;
+                        renderAnswerPreview(result);
+                        if (!placementPending)
+                            byId("documentSave").disabled = false;
+                    }
+                })
+                .withFailureHandler((e) => {
+                    if (revision === previewRevision) {
+                        byId("answerPreview").classList.remove("hidden");
+                        byId("answerPreview").textContent =
+                            e && e.message ? e.message : String(e);
+                    }
+                })
+                .previewAnalyzedDocument(draft);
+        }, 180);
+    }
+</script>

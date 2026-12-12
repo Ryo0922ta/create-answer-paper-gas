@@ -4,12 +4,14 @@ const DOCUMENT_ANALYSIS = {
   kana: Array.from('アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン'),
 };
 
+/** 編集パネルから問題文を受け取り、ログを記録しながら解析する。 */
 function analyzeDocumentText(text, fallbackNumber) {
   return withOperationLog_('analyze_document', function () {
     return analyzeDocumentTextLogged_(text, fallbackNumber);
   }, function (result) { return { questionCount: result.length }; });
 }
 
+/** 問題文を大問ごとに分け、各大問の解析結果を返す。 */
 function analyzeDocumentTextLogged_(text, fallbackNumber) {
   const source = String(text || '').replace(/\r\n?/g, '\n');
   if (!source.trim()) throw new Error('問題文を入力してください。');
@@ -95,6 +97,7 @@ function previewAnalyzedDocument(questions) {
   }).sort(function (a, b) { return a.order - b.order || a.index - b.index; });
 }
 
+/** 大問の題名・観点・配点を抽出し、小問ごとに解答欄を解析する。 */
 function analyzeMajorBlock_(block) {
   const body = block.body;
   const rubricMatch = /[［\[【]\s*(知[・･\s]*技|思[・･\s]*判[・･\s]*表)\s*[］\]】]/.exec(block.heading + '\n' + body);
@@ -145,6 +148,7 @@ function analyzeMajorBlock_(block) {
   };
 }
 
+/** 小問を必要に応じて丸数字で分け、それぞれの解答欄を解析する。 */
 function analyzeSubgroup_(number, label, path, text, hasParentMarker) {
   // ①の下に(A)(B)、②の下に(ｱ)～(ｷ)がある場合は、①と②を別の末端グループにする。
   const sub = [];
@@ -160,6 +164,7 @@ function analyzeSubgroup_(number, label, path, text, hasParentMarker) {
   return [analyzeLeaf_(number,label,path,text,'',hasParentMarker)];
 }
 
+/** 小問の本文から解答ラベルと枠数を推定し、判定根拠と確認の要否を返す。 */
 function analyzeLeaf_(number, rowLabel, path, text, ownCircle, hasParentMarker) {
   // 選択肢欄の記号は解答欄の候補に含めない。
   const sections = text.split(/(?:^|\n)[ \t　]*(?:【選択肢】|\[選択肢\])/);
@@ -206,11 +211,13 @@ function analyzeLeaf_(number, rowLabel, path, text, ownCircle, hasParentMarker) 
     evidence,status,sourceText:text.trim().slice(0,180)};
 }
 
+/** 記号を最初に現れた順に並べたまま重複を除く。 */
 function uniqueSymbols_(symbols) {
   const seen=new Set();
   return symbols.filter(x=>{if(seen.has(x))return false;seen.add(x);return true;});
 }
 
+/** ①〜④などの範囲表記を個々の解答ラベルに展開する。 */
 function expandAnswerRanges_(text) {
   const ranges=[];
   const re=/([①-⑳㉑-㉟]|[（(][a-zA-Zａ-ｚＡ-Ｚｦ-ﾟァ-ヶ][）)]|[ｦ-ﾟァ-ヶ])\s*[〜～~－-]\s*([①-⑳㉑-㉟]|[（(][a-zA-Zａ-ｚＡ-Ｚｦ-ﾟァ-ヶ][）)]|[ｦ-ﾟァ-ヶ])/g;
@@ -234,6 +241,7 @@ function expandAnswerRanges_(text) {
   return ranges;
 }
 
+/** 範囲の端の記号を判別し、展開に使う文字列の並びを返す。 */
 function rangeSequence_(token) {
   if (DOCUMENT_ANALYSIS.circle.includes(token)) return {kind:'circle',value:token,
     sequence:DOCUMENT_ANALYSIS.circle,wrapped:false};
@@ -301,6 +309,7 @@ function parseQuestionText(text) {
   });
 }
 
+/** 小問番号などを除き、本文から重複のない解答ラベル候補を集める。 */
 function collectAnswerLabels_(chunk, own, preferLineStarts) {
   const symbols = /([（(][ \t　]*[0-9０-９a-zA-ZＡ-Ｚａ-ｚぁ-んァ-ヶｦ-ﾟ]+[ \t　]*[）)]|\[[0-9０-９a-zA-ZＡ-Ｚａ-ｚ]+\]|〔[0-9０-９a-zA-ZＡ-Ｚａ-ｚ]+〕|【[0-9０-９a-zA-ZＡ-Ｚａ-ｚ]+】|[①-⑳㉑-㉟])/g;
   const candidateLines = chunk.split('\n').map(line => {
@@ -318,15 +327,18 @@ function collectAnswerLabels_(chunk, own, preferLineStarts) {
   return labels;
 }
 
+/** 丸括弧付きの記号を半角括弧にそろえ、中身の空白と表記ゆれを整える。 */
 function normalizeMarker_(value) {
   const m = value.match(/^[（(]([^）)]+)[）)]$/);
   return m ? '(' + m[1].trim().normalize('NFKC') + ')' : value;
 }
 
+/** 記号を正規化して、カタカナや長音符だけかを判定する。 */
 function isKanaMarker_(value) {
   return /^[ァ-ヶー]+$/.test(value.normalize('NFKC'));
 }
 
+/** 丸括弧の中が余分な空白のないカタカナ記号かを判定する。 */
 function isKanaSymbol_(value) {
   const m = value.match(/^[（(]([^）)]+)[）)]$/);
   return !!m && m[1] === m[1].trim() && isKanaMarker_(m[1]);

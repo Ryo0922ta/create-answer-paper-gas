@@ -1,0 +1,165 @@
+<script>
+    function renderDocumentPreview() {
+        byId("documentPreview").innerHTML = analyzed
+            .map(
+                (q, qi) => `<div class="row">
+      <strong>大問 ${escapeHtml(q.number)}</strong>
+      <label><input data-select-q="${qi}" type="checkbox" checked style="width:auto">この大問を出力に配置</label>
+      <div class="muted">大問の判定：${escapeHtml(q.detectedBy || "入力指定")}</div>
+      <label>大問番号<input data-q="${qi}" data-qkey="number" type="number" min="1" max="12" value="${escapeHtml(q.number)}"></label>
+      <label>題名<input data-q="${qi}" data-qkey="title" value="${escapeHtml(q.title)}"></label>
+      <label>観点<input data-q="${qi}" data-qkey="rubric" value="${escapeHtml(q.rubric)}"></label>
+      <label>配点<input data-q="${qi}" data-qkey="points" value="${escapeHtml(q.points)}"></label>
+      <label>配置の左上セル<input id="questionPlacement${qi}" data-q="${qi}" data-qkey="placementCell" placeholder="空欄は自動（例：C12）" value="${escapeHtml(q.placementCell)}"></label>
+      <button type="button" onclick="pickPlacementCell(byId('questionPlacement${qi}'))">シートで選択したセルを取得</button>
+      <label>幅（列）<input data-q="${qi}" data-qkey="width" type="number" min="6" max="33" value="${escapeHtml(q.width)}"></label>
+      <label>後の空き（行）<input data-q="${qi}" data-qkey="gap" type="number" min="0" max="10" value="${escapeHtml(q.gap)}"></label>
+      <p class="muted">文章から算出：<strong id="documentTotal${qi}">${q.groups.reduce((n, g) => n + Number(g.frameCount), 0)}枠</strong></p>
+      ${q.groups
+          .map(
+              (g, gi) => `<div class="row">
+        <strong>${escapeHtml(g.path)}</strong> <span class="muted">${escapeHtml(g.status)}</span>
+        <label>グループ経路<input data-q="${qi}" data-g="${gi}" data-gkey="path" value="${escapeHtml(g.path)}"></label>
+        <label>左端の番号<input data-q="${qi}" data-g="${gi}" data-gkey="rowLabel" value="${escapeHtml(g.rowLabel)}"></label>
+        <label>解答欄パターン<select data-q="${qi}" data-g="${gi}" data-gkey="pattern">
+          <option value="小問複合枠" ${g.pattern === "小問複合枠" ? "selected" : ""}>小問複合枠</option>
+          <option value="記述欄" ${g.pattern === "記述欄" ? "selected" : ""}>記述欄</option>
+        </select></label>
+        <label>ラベル（カンマ区切り）<input data-q="${qi}" data-g="${gi}" data-gkey="labels" value="${escapeHtml(g.labels.join(","))}"></label>
+        <label>幅比（カンマ区切り）<input data-q="${qi}" data-g="${gi}" data-gkey="weights" value="${escapeHtml((g.weights || []).join(","))}"></label>
+        <label>枠数<input data-q="${qi}" data-g="${gi}" data-gkey="frameCount" type="number" min="1" max="30" value="${escapeHtml(g.frameCount)}"></label>
+        <label><input data-q="${qi}" data-g="${gi}" data-gkey="shortAnswer" type="checkbox" ${g.shortAnswer ? "checked" : ""} style="width:auto">短答として横並び</label>
+        <label>1つの解答欄に書く答えの数<input data-q="${qi}" data-g="${gi}" data-gkey="itemsPerFrame" type="number" min="1" max="10" value="${escapeHtml(g.itemsPerFrame)}"></label>
+        <p class="muted">例：1つの解答欄に「階層」と「はたらき」を書く場合は2。記録用の情報で、解答欄の形は変わりません。</p>
+        <label>高さ（行）<input data-q="${qi}" data-g="${gi}" data-gkey="height" type="number" min="1" max="10" value="${escapeHtml(g.height)}"></label>
+        <div class="muted">根拠：${escapeHtml(g.evidence)}／原文：${escapeHtml(g.sourceText)}</div>
+        ${g.status === "要確認" ? `<label><input data-q="${qi}" data-g="${gi}" data-gkey="reviewed" type="checkbox" ${g.reviewed ? "checked" : ""} style="width:auto">この判定を確認した</label>` : ""}
+      </div>`,
+          )
+          .join("")}
+    </div>`,
+            )
+            .join("");
+        byId("documentSave").disabled = !analyzed.length;
+    }
+    function readDocumentDraft() {
+        const draft = analyzed.map((q) => ({
+            ...q,
+            groups: q.groups.map((g) => ({ ...g, labels: g.labels.slice() })),
+        }));
+        byId("documentPreview")
+            .querySelectorAll("[data-q]")
+            .forEach((input) => {
+                const q = draft[Number(input.dataset.q)],
+                    gi = input.dataset.g;
+                const target = gi === undefined ? q : q.groups[Number(gi)];
+                const key = input.dataset.qkey || input.dataset.gkey;
+                if (key === "labels")
+                    target.labels = input.value.trim()
+                        ? input.value.split(",").map((x) => x.trim())
+                        : [];
+                else if (key === "weights")
+                    target.weights = input.value.trim()
+                        ? input.value.split(",").map((x) => x.trim())
+                        : [];
+                else if (key === "reviewed" || key === "shortAnswer")
+                    target[key] = input.checked;
+                else target[key] = input.value;
+            });
+        draft.forEach((q, qi) => {
+            const oldNumber = String(analyzed[qi].number);
+            if (String(q.number) !== oldNumber)
+                q.groups.forEach((g, gi) => {
+                    if (
+                        g.path === analyzed[qi].groups[gi].path &&
+                        g.path.startsWith(oldNumber + "-")
+                    ) {
+                        g.path =
+                            String(q.number) + g.path.slice(oldNumber.length);
+                    }
+                });
+        });
+        return draft;
+    }
+    function collectDocumentInput() {
+        const selected = new Set(
+            Array.from(
+                byId("documentPreview").querySelectorAll(
+                    "[data-select-q]:checked",
+                ),
+            ).map((input) => Number(input.dataset.selectQ)),
+        );
+        if (!selected.size)
+            throw new Error("出力する大問を1件以上選んでください。");
+        const draft = readDocumentDraft()
+            .map((q, index) => {
+                if (!selected.has(index)) return q;
+                const preview = answerPreviews.find(
+                    (item) => item.index === index,
+                );
+                if (!preview?.layouts)
+                    throw new Error(
+                        `大問${q.number}のプレビューを確認してください。`,
+                    );
+                return { ...q, answerLayout: chosenAnswerLayout(preview) };
+            })
+            .filter((_, index) => selected.has(index))
+            .map(({ order, ...question }) => question);
+        draft.forEach((q) => {
+            const total = q.groups.reduce(
+                (n, g) => n + Number(g.frameCount),
+                0,
+            );
+            if (q.expectedFrames !== "" && Number(q.expectedFrames) !== total) {
+                throw new Error(
+                    `大問${q.number}：文書からの${total}枠と入力した解答用紙の${q.expectedFrames}枠が一致しません。`,
+                );
+            }
+            q.groups.forEach((g) => {
+                if (
+                    g.expectedFrames !== "" &&
+                    Number(g.expectedFrames) !== Number(g.frameCount)
+                ) {
+                    throw new Error(
+                        `大問${q.number} ${g.path} の枠数が解答用紙と一致しません。`,
+                    );
+                }
+                if (g.status === "要確認" && !g.reviewed)
+                    throw new Error(
+                        `大問${q.number} ${g.path} の「要確認」を確認してください。`,
+                    );
+                if (
+                    g.pattern === "小問複合枠" &&
+                    g.labels.length !== g.weights.length
+                ) {
+                    throw new Error(
+                        `大問${q.number} ${g.path} のラベル数と幅比の数を一致させてください。`,
+                    );
+                }
+                if (
+                    g.pattern === "小問複合枠" &&
+                    g.labels.length !== Number(g.frameCount)
+                ) {
+                    throw new Error(
+                        `大問${q.number} ${g.path} はラベル数と枠数を一致させてください。`,
+                    );
+                }
+            });
+        });
+        return draft;
+    }
+
+    function refreshDocumentTotals() {
+        analyzed.forEach((q, qi) => {
+            const inputs = byId("documentPreview").querySelectorAll(
+                `[data-q="${qi}"][data-gkey="frameCount"]`,
+            );
+            const total = Array.from(inputs).reduce(
+                (sum, x) => sum + (Number(x.value) || 0),
+                0,
+            );
+            const target = byId("documentTotal" + qi);
+            if (target) target.textContent = total + "枠";
+        });
+    }
+</script>

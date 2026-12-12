@@ -48,10 +48,10 @@
     "semantic_hash": "1835c74fce16205143ec05d8454a0002"
   },
   "tests/placement-timeout-cases.js": {
-    "mtime": 1796655034.4569242,
-    "seen": 1796656940.961709,
-    "ast_hash": "a14f3589bd05f9a026d088eff825cb6a",
-    "semantic_hash": "a14f3589bd05f9a026d088eff825cb6a"
+    "mtime": 1797035355.820513,
+    "seen": 1797037936.375354,
+    "ast_hash": "2bbb969a57589bd8f3aadf717c059c37",
+    "semantic_hash": "2bbb969a57589bd8f3aadf717c059c37"
   },
   "tests/setup-sheets-cases.js": {
     "mtime": 1796655034.4557078,
@@ -156,10 +156,10 @@
     "semantic_hash": "2e929a04d3de04289579d0311a96d5d9"
   },
   "backend/questions/DocumentAnalysis.js": {
-    "mtime": 1796654998.431206,
-    "seen": 1796656940.961696,
-    "ast_hash": "80805a81ee1de71aa2adec9ccf1b8593",
-    "semantic_hash": "80805a81ee1de71aa2adec9ccf1b8593"
+    "mtime": 1796855729.9237542,
+    "seen": 1797037936.375341,
+    "ast_hash": "af124acc3af46bb9078cf9411fcfc071",
+    "semantic_hash": "af124acc3af46bb9078cf9411fcfc071"
   },
   "backend/questions/QuestionPlacement.js": {
     "mtime": 1796654998.4313247,
@@ -210,27 +210,99 @@
     "semantic_hash": "2535e0c7db6246eb5d3f3120d86e286d"
   },
   "frontend/html/DeletePartDialog.html": {
-    "mtime": 1796654998.4351623,
-    "seen": 1796656940.961717,
-    "ast_hash": "1610be994206dd251bd393022462feaa",
-    "semantic_hash": "1610be994206dd251bd393022462feaa"
+    "mtime": 1797033083.0308192,
+    "seen": 1797037936.375357,
+    "ast_hash": "f8dc157ef3d3cb856f6d2b2c3378255c",
+    "semantic_hash": "f8dc157ef3d3cb856f6d2b2c3378255c"
   },
   "frontend/html/PartEditor.html": {
-    "mtime": 1796654998.4345334,
-    "seen": 1796656940.961718,
-    "ast_hash": "6245e58d3e07cc8f3f827dbfcaba802a",
-    "semantic_hash": "6245e58d3e07cc8f3f827dbfcaba802a"
+    "mtime": 1797035355.820273,
+    "seen": 1797037936.3753579,
+    "ast_hash": "40852bf61b89aa3fabbf9d226f688be9",
+    "semantic_hash": "40852bf61b89aa3fabbf9d226f688be9"
   },
   "frontend/js/DeletePartDialog.js.html": {
-    "mtime": 1796654998.435046,
-    "seen": 1796656940.961719,
-    "ast_hash": "e5348de7cf34e4950c7580e042dff01e",
-    "semantic_hash": "e5348de7cf34e4950c7580e042dff01e"
+    "mtime": 1797034700.493185,
+    "seen": 1797037936.375359,
+    "ast_hash": "528651da0fcbadc374d7510c0c719920",
+    "semantic_hash": "528651da0fcbadc374d7510c0c719920"
   },
   "frontend/js/PartEditor.js.html": {
-    "mtime": 1796654998.4341152,
-    "seen": 1796656940.961719,
-    "ast_hash": "b15b14bf754086cd6a3a770fec97a266",
-    "semantic_hash": "b15b14bf754086cd6a3a770fec97a266"
+    "mtime": 1797035355.8204358,
+    "seen": 1797037936.37536,
+    "ast_hash": "465c5ef1f7d754b31680458817156042",
+    "semantic_hash": "465c5ef1f7d754b31680458817156042"
+  },
+  "frontend/js/delete/DeleteDialogActions.js.html": {
+    "mtime": 1797033083.029863,
+    "seen": 1797037936.375361,
+    "ast_hash": "513b185ea123ae9995c488251232664f",
+    "semantic_hash": "513b185ea123ae9995c488251232664f"
+  },
+  "frontend/js/delete/EditorDeleteStatus.js.html": {
+    "mtime": 1797033083.0297837,
+    "seen": 1797037936.3753622,
+    "ast_hash": "3dca8b823457bb6003f4654c3de7aec7",
+    "semantic_hash": "3dca8b823457bb6003f4654c3de7aec7"
+  },
+  "frontend/js/editor/document/AnswerPreview.js.html": {
+    "mtime": 1797034839.2444336,
+    "seen": 1797037936.375363,
+    "ast_hash": "c9b13d4181fd0ca5618902fb633f7e37",
+    "semantic_hash": "c9b13d4181fd0ca5618902fb633f7e37"
+  },
+  "frontend/js/editor/document/DocumentAnalysis.js.html": {
+    "mtime": 1797033083.029199,
+    "seen": 1797037936.375363,
+    "ast_hash": "f75283a9b5d79a30a496b9c0b81724d8",
+    "semantic_hash": "f75283a9b5d79a30a496b9c0b81724d8"
+  },
+  "frontend/js/editor/document/DocumentDraft.js.html": {
+    "mtime": 1797034839.245075,
+    "seen": 1797037936.375365,
+    "ast_hash": "f702381c8097914a235d05e3f8266d1d",
+    "semantic_hash": "f702381c8097914a235d05e3f8266d1d"
+  },
+  "frontend/js/editor/parts/BasicParts.js.html": {
+    "mtime": 1797034839.2452242,
+    "seen": 1797037936.375365,
+    "ast_hash": "f8becf586c9a193970f66110ef510217",
+    "semantic_hash": "f8becf586c9a193970f66110ef510217"
+  },
+  "frontend/js/editor/parts/EditableParts.js.html": {
+    "mtime": 1797034839.2453756,
+    "seen": 1797037936.375366,
+    "ast_hash": "51a94508183599e064fb899e963fa3d0",
+    "semantic_hash": "51a94508183599e064fb899e963fa3d0"
+  },
+  "frontend/js/editor/parts/PartDetails.js.html": {
+    "mtime": 1797035154.7491925,
+    "seen": 1797037936.375367,
+    "ast_hash": "784b023065a08e51b228a6b4d2d91c5a",
+    "semantic_hash": "784b023065a08e51b228a6b4d2d91c5a"
+  },
+  "frontend/js/editor/placement/PlacementChoice.js.html": {
+    "mtime": 1797033083.0295494,
+    "seen": 1797037936.3753679,
+    "ast_hash": "6352a55ec4cbfaecdd4182dbcc0b3edc",
+    "semantic_hash": "6352a55ec4cbfaecdd4182dbcc0b3edc"
+  },
+  "frontend/js/editor/placement/PlacementRequest.js.html": {
+    "mtime": 1797033083.029666,
+    "seen": 1797037936.3753679,
+    "ast_hash": "5f9e9517dc56bd2c4f5684a3fccdd7f4",
+    "semantic_hash": "5f9e9517dc56bd2c4f5684a3fccdd7f4"
+  },
+  "frontend/js/editor/shared/EditorUi.js.html": {
+    "mtime": 1797034839.2440782,
+    "seen": 1797037936.375369,
+    "ast_hash": "7a6d43f38b17afd35b2c729b9f26e10a",
+    "semantic_hash": "7a6d43f38b17afd35b2c729b9f26e10a"
+  },
+  "learning/progress.md": {
+    "mtime": 1796856406.45468,
+    "seen": 1797037936.37537,
+    "ast_hash": "88a1c60bad65b60518cbf0112241b981",
+    "semantic_hash": "88a1c60bad65b60518cbf0112241b981"
   }
 }

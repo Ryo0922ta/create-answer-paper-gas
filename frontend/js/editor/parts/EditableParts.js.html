@@ -1,0 +1,138 @@
+<script>
+    let parts = [];
+
+    function loadParts(onDone, onError) {
+        const selected = value("part");
+        google.script.run
+            .withSuccessHandler((items) => {
+                parts = items || [];
+                byId("part").innerHTML = parts
+                    .map(
+                        (p) =>
+                            `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}${p.range ? "（" + escapeHtml(p.range) + "）" : ""}</option>`,
+                    )
+                    .join("");
+                if (parts.some((p) => p.id === selected))
+                    byId("part").value = selected;
+                selectPart();
+                if (onDone) onDone();
+            })
+            .withFailureHandler(onError || failure)
+            .getEditableParts();
+    }
+    function current() {
+        return parts.find((p) => p.id === value("part"));
+    }
+    function invalidateEditPlacement() {
+        placementRevision++;
+        byId("editPlacementChoice").classList.add("hidden");
+    }
+
+    function selectPart() {
+        const p = current();
+        editDetails =
+            p && p.kind === "question"
+                ? (p.details || []).map((d) => ({
+                      rowLabel: String(d.rowLabel || ""),
+                      labels: String(d.labels || "").trim()
+                          ? String(d.labels)
+                                .split(",")
+                                .map((x) => x.trim())
+                          : [],
+                      weights: String(d.weights || "").trim()
+                          ? String(d.weights).split(",").map(Number)
+                          : [],
+                      height: Number(d.height) || 2,
+                      pattern: d.pattern || "記述欄",
+                      path: d.path || "",
+                      frameCount:
+                          Number(d.frameCount) ||
+                          (String(d.labels || "").trim()
+                              ? String(d.labels).split(",").length
+                              : 1),
+                      itemsPerFrame: Number(d.itemsPerFrame) || 1,
+                      evidence: d.evidence || "",
+                      shortAnswer: d.shortAnswer === true,
+                  }))
+                : [];
+        byId("fields").innerHTML = p
+            ? `<label>配置の左上セル<input id="editPlacementCell" value="${escapeHtml((p.range || "").split(":")[0])}" placeholder="例：C12"></label>
+       <button type="button" onclick="pickPlacementCell(byId('editPlacementCell'))">シートで選択したセルを取得</button>
+       <label>幅（列）<input id="width" type="number" min="${p.kind === "basic" ? 3 : 6}" max="33" value="${escapeHtml(p.width || 33)}"></label>
+       <label>後の空き（行）<input id="gap" type="number" min="0" max="10" value="${escapeHtml(p.gap === "" ? 1 : p.gap)}"></label>
+       ${
+           p.kind === "basic"
+               ? `<label>表示文字<input id="text" value="${escapeHtml(p.text)}"></label>
+         <label>高さ（行）<input id="height" type="number" min="2" max="20" value="${escapeHtml(p.height)}"></label>`
+               : `<label>大問番号<input id="number" value="${escapeHtml(p.number)}"></label>
+           <label>大問の題名<input id="title" value="${escapeHtml(p.title)}"></label>
+           <label>指示文・観点名<input id="rubric" value="${escapeHtml(p.rubric)}"></label>
+           <label>配点注記<input id="points" value="${escapeHtml(p.points)}"></label>
+           <p class="muted">解答欄：${p.answerLayout === "packed" ? "横並び" : "小問ごとに改行"}・大問の高さ：${escapeHtml(p.height)}行</p>
+           <strong>小問グループの設定</strong><div id="detailEditor"></div>
+           <button type="button" onclick="addEditDetail()">＋小問</button>`
+       }`
+            : "";
+        if (p && p.kind === "question") renderEditDetails();
+    }
+
+    function success(s) {
+        message(s || "完了しました。");
+        loadParts();
+    }
+    function savePart() {
+        const p = current();
+        if (!p || placementPending || deletePending) return;
+        const data = {
+            id: p.id,
+            width: value("width"),
+            gap: value("gap"),
+            originalRange: p.range,
+            placementCell: value("editPlacementCell"),
+        };
+        if (p.kind === "basic") {
+            data.text = value("text");
+            data.height = value("height");
+        } else {
+            syncEditDetails();
+            data.originalNumber = p.number;
+            data.number = value("number");
+            data.rubric = value("rubric");
+            data.points = value("points");
+            data.title = value("title");
+            data.details = editDetails;
+        }
+        placementRevision++;
+        byId("editPlacementChoice").classList.add("hidden");
+        message("変更後の配置を確認中…");
+        submitPlacement({
+            editPart: data,
+            editKind: p.kind,
+            editLabel: p.label,
+            previewOnly: true,
+        });
+    }
+
+    function partAction(method, direction) {
+        const p = current();
+        if (!p) return;
+        const run = google.script.run
+            .withSuccessHandler(success)
+            .withFailureHandler(failure);
+        if (direction) run[method](p.id, direction);
+        else run[method](p.id);
+    }
+    function unregisterPart() {
+        const p = current();
+        if (
+            p &&
+            confirm(
+                p.label +
+                    "（" +
+                    (p.range || "範囲不明") +
+                    "）の作業データの登録を解除しますか？出力シートのセルは変更しません。",
+            )
+        )
+            partAction("unregisterChangedPart");
+    }
+</script>

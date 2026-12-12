@@ -1,0 +1,29 @@
+<script>
+    function loadBasicTemplates() {
+        google.script.run
+            .withSuccessHandler((items) => {
+                byId("basicList").innerHTML = items
+                    .map(
+                        (item) => `<div class="row">
+        <strong>${escapeHtml(item.type)}</strong><div>${escapeHtml(item.text || "表示文字なし")}</div>
+        <p class="muted">幅 ${escapeHtml(item.width)}列・高さ ${escapeHtml(item.height)}行／配置の左上セル：${escapeHtml(item.placementCell || "自動")}</p>
+        <button type="button" data-default-cell="${escapeHtml(item.placementCell)}" onclick="addBasic('${escapeHtml(item.type)}', this.dataset.defaultCell)">出力に追加</button>
+      </div>`,
+                    )
+                    .join("");
+            })
+            .withFailureHandler(failure)
+            .listBasicTemplates();
+    }
+    function addBasic(type, defaultCell) {
+        if (placementPending || deletePending) return;
+        placementRevision++;
+        byId("basicPlacementChoice").classList.add("hidden");
+        message("配置候補を確認中…");
+        submitPlacement({
+            basicType: type,
+            defaultCell: defaultCell,
+            previewOnly: true,
+        });
+    }
+</script>

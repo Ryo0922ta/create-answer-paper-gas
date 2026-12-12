@@ -1,0 +1,150 @@
+<script>
+    let placementPending = false;
+    let placementRevision = 0;
+
+    function submitPlacement(payload) {
+        if (placementPending || deletePending) return;
+        const basic = Boolean(payload.basicType);
+        const editing = Boolean(payload.editPart);
+        const panelId = editing
+            ? "editPlacementChoice"
+            : basic
+              ? "basicPlacementChoice"
+              : "placementChoice";
+        placementPending = true;
+        const revision = placementRevision;
+        const started = performance.now();
+        const phase =
+            payload.previewOnly === true
+                ? "placement_preview"
+                : "placement_commit";
+        let timedOut = false;
+        const timer = setTimeout(() => {
+            timedOut = true;
+            message(
+                payload.previewOnly === true
+                    ? "候補の検証に10秒以上かかっています。結果をお待ちください。"
+                    : "配置に10秒以上かかっています。処理が続いていますのでお待ちください。",
+            );
+        }, 10000);
+        const run = google.script.run
+            .withSuccessHandler((result) => {
+                const durationMs = Math.round(performance.now() - started);
+                console.info(
+                    JSON.stringify({
+                        operation: phase,
+                        event: timedOut ? "late" : "complete",
+                        durationMs,
+                    }),
+                );
+                clearTimeout(timer);
+                placementPending = false;
+                if (
+                    revision !== placementRevision &&
+                    (payload.previewOnly || typeof result !== "string")
+                ) {
+                    if (!basic && !editing)
+                        byId("documentSave").disabled = !answerPreviews.length;
+                    return;
+                }
+                if (result && result.conflict) {
+                    if (
+                        !confirm(
+                            "大問" +
+                                result.numbers.join("、") +
+                                "は出力に既にあります。既存の小問を含めて置き換えますか？",
+                        )
+                    ) {
+                        message("更新を取り消しました。");
+                        byId("documentSave").disabled = false;
+                        return;
+                    }
+                    submitPlacement({
+                        ...payload,
+                        replaceExisting: true,
+                        existingFingerprint: result.fingerprint,
+                    });
+                    return;
+                }
+                if (
+                    result &&
+                    (result.placementPreview || result.manualRequired)
+                ) {
+                    showPlacementChoice(payload, result);
+                    return;
+                }
+                byId(panelId).classList.add("hidden");
+                message(
+                    result +
+                        (payload.previewOnly
+                            ? ""
+                            : "\n配置処理の応答時間：" +
+                              durationMs +
+                              "ms（目標：3500ms以内）"),
+                );
+                if (
+                    !basic &&
+                    !editing &&
+                    revision === placementRevision &&
+                    !payload.previewOnly
+                ) {
+                    analyzed = [];
+                    byId("documentPreview").innerHTML = "";
+                    answerPreviews = [];
+                    answerLayoutChoices.clear();
+                    byId("answerPreview").innerHTML = "";
+                    byId("answerPreview").classList.add("hidden");
+                }
+                loadParts();
+                if (!basic && !editing)
+                    byId("documentSave").disabled = !answerPreviews.length;
+            })
+            .withFailureHandler((e) => {
+                console.info(
+                    JSON.stringify({
+                        operation: phase,
+                        event: "failed",
+                        durationMs: Math.round(performance.now() - started),
+                    }),
+                );
+                clearTimeout(timer);
+                placementPending = false;
+                if (!payload.previewOnly || revision === placementRevision) {
+                    if (
+                        !editing &&
+                        e &&
+                        /用紙外|重なっています|配置先が変更|配置位置は/.test(
+                            e.message,
+                        )
+                    ) {
+                        showPlacementChoice(payload, {
+                            manualRequired: true,
+                            problem: e.message,
+                            numbers: (payload.questions || []).map((question) =>
+                                String(question.number),
+                            ),
+                        });
+                    } else failure(e);
+                }
+                if (!basic && !editing)
+                    byId("documentSave").disabled = !answerPreviews.length;
+            });
+        if (editing) {
+            const data = {
+                ...payload.editPart,
+                previewOnly: payload.previewOnly,
+                placementSignature: payload.placementSignature || null,
+                revision: payload.editRevision || null,
+            };
+            if (payload.editKind === "basic") run.updateEditablePart(data);
+            else run.updateQuestionWithDetails(data);
+        } else if (basic)
+            run.addBasicPart(
+                payload.basicType,
+                payload.previewOnly,
+                payload.placementSignature || null,
+                payload.placementCell ?? null,
+            );
+        else run.importAnalyzedDocument(payload);
+    }
+</script>

@@ -66,6 +66,60 @@
       "tests_output_update_cases_wideplan"
     ],
     "1": [
+      "backend_legacy_legacygeneration",
+      "backend_legacy_legacygeneration_calculateplacements",
+      "backend_legacy_legacygeneration_effectiveframecount",
+      "backend_legacy_legacygeneration_ensuredetailpatterncolumn",
+      "backend_legacy_legacygeneration_generateanswersheet",
+      "backend_legacy_legacygeneration_readparts",
+      "backend_legacy_legacygeneration_resetsheet",
+      "backend_logging",
+      "backend_logging_draftlogcounts",
+      "backend_logging_logevent",
+      "backend_logging_withoperationlog",
+      "backend_output_outputupdate",
+      "backend_output_outputupdate_outputcache",
+      "backend_output_outputupdate_outputcachedgrid",
+      "backend_output_outputupdate_refreshoutputsnapshot",
+      "backend_output_outputupdate_warmplacementcache",
+      "backend_output_performancebenchmark",
+      "backend_output_performancebenchmark_benchmarkplacementread",
+      "backend_parts_partediting",
+      "backend_parts_partediting_applydraftpartedit",
+      "backend_parts_partediting_commitdraft",
+      "backend_parts_partediting_duplicatedraftpart",
+      "backend_parts_partediting_duplicateeditablepart",
+      "backend_parts_partediting_duplicateeditablepartlogged",
+      "backend_parts_partediting_getdrafteditableparts",
+      "backend_parts_partediting_geteditableparts",
+      "backend_parts_partediting_movedraftpart",
+      "backend_parts_partediting_moveeditablepart",
+      "backend_parts_partediting_moveeditablepartlogged",
+      "backend_parts_partediting_optionalinteger",
+      "backend_parts_partediting_partname",
+      "backend_parts_partediting_requiredinteger",
+      "backend_parts_partediting_unregisterchangedpart",
+      "backend_parts_partediting_updatedraftbasicpart",
+      "backend_parts_partediting_updatedraftquestion",
+      "backend_parts_partediting_updateeditablepart",
+      "backend_parts_partediting_updateeditablepartlogged",
+      "backend_parts_partediting_updatequestionwithdetails",
+      "backend_parts_partediting_updatequestionwithdetailslogged",
+      "backend_parts_partediting_validatedraft",
+      "backend_parts_partediting_withdraftlock",
+      "backend_questions_answerlayout_answerpattern",
+      "backend_questions_questionplacement",
+      "backend_questions_questionplacement_importanalyzeddocument",
+      "backend_questions_questionplacement_importanalyzeddocumentlogged",
+      "backend_sheets_draftsheet",
+      "backend_sheets_draftsheet_draft",
+      "backend_sheets_draftsheet_draftsheet",
+      "backend_sheets_draftsheet_initialdraft",
+      "backend_sheets_draftsheet_readdraft",
+      "backend_sheets_draftsheet_writedraft",
+      "backend_sheets_outputsheet_outputreadgrid"
+    ],
+    "2": [
       "backend_output_outputupdate_updateoutputparts",
       "backend_output_placementplan",
       "backend_output_placementplan_outputbasicbottomrightrect",
@@ -109,7 +163,7 @@
       "backend_sheets_sheetranges_outputa1_column",
       "backend_sheets_sheetranges_outputmergerect"
     ],
-    "2": [
+    "3": [
       "tests_draft_workflow_cases",
       "tests_draft_workflow_cases_assert",
       "tests_draft_workflow_cases_basic",
@@ -152,75 +206,112 @@
       "tests_draft_workflow_cases_settings",
       "tests_draft_workflow_cases_vm"
     ],
-    "3": [
-      "backend_logging",
-      "backend_logging_draftlogcounts",
-      "backend_logging_logevent",
-      "backend_logging_withoperationlog",
-      "backend_output_outputupdate_refreshoutputsnapshot",
-      "backend_output_performancebenchmark",
-      "backend_output_performancebenchmark_benchmarkplacementread",
-      "backend_parts_partediting",
-      "backend_parts_partediting_applydraftpartedit",
-      "backend_parts_partediting_commitdraft",
-      "backend_parts_partediting_duplicatedraftpart",
-      "backend_parts_partediting_duplicateeditablepart",
-      "backend_parts_partediting_duplicateeditablepartlogged",
-      "backend_parts_partediting_getselectedoutputcell",
-      "backend_parts_partediting_movedraftpart",
-      "backend_parts_partediting_moveeditablepart",
-      "backend_parts_partediting_moveeditablepartlogged",
-      "backend_parts_partediting_requiredinteger",
-      "backend_parts_partediting_unregisterchangedpart",
-      "backend_parts_partediting_updatedraftbasicpart",
-      "backend_parts_partediting_updatedraftquestion",
-      "backend_parts_partediting_updateeditablepart",
-      "backend_parts_partediting_updateeditablepartlogged",
-      "backend_parts_partediting_updatequestionwithdetails",
-      "backend_parts_partediting_updatequestionwithdetailslogged",
-      "backend_parts_partediting_validatedraft",
-      "backend_parts_partediting_withdraftlock",
-      "backend_questions_answerlayout_answerpattern",
-      "backend_questions_questionplacement",
-      "backend_questions_questionplacement_importanalyzeddocument",
-      "backend_questions_questionplacement_importanalyzeddocumentlogged",
-      "backend_sheets_draftsheet",
-      "backend_sheets_draftsheet_draft",
-      "backend_sheets_draftsheet_draftsheet",
-      "backend_sheets_draftsheet_initialdraft",
-      "backend_sheets_draftsheet_readdraft",
-      "backend_sheets_draftsheet_writedraft"
-    ],
     "4": [
+      "backend_parts_partediting_getselectedoutputcell",
+      "frontend_css_parteditor_css_styles",
+      "frontend_html_parteditor_template",
+      "frontend_js_editor_document_documentanalysis_js_client_script",
+      "frontend_js_editor_document_documentanalysis_js_invalidatedocumentanalysis",
+      "frontend_js_editor_document_documentanalysis_js_saveanalyzeddocument",
+      "frontend_js_editor_parts_basicparts_js_addbasic",
+      "frontend_js_editor_parts_basicparts_js_client_script",
+      "frontend_js_editor_parts_basicparts_js_loadbasictemplates",
+      "frontend_js_editor_parts_editableparts_js_client_script",
+      "frontend_js_editor_parts_editableparts_js_current",
+      "frontend_js_editor_parts_editableparts_js_invalidateeditplacement",
+      "frontend_js_editor_parts_editableparts_js_loadparts",
+      "frontend_js_editor_parts_editableparts_js_partaction",
+      "frontend_js_editor_parts_editableparts_js_savepart",
+      "frontend_js_editor_parts_editableparts_js_selectpart",
+      "frontend_js_editor_parts_editableparts_js_success",
+      "frontend_js_editor_parts_editableparts_js_unregisterpart",
+      "frontend_js_editor_parts_partdetails_js_addeditdetail",
+      "frontend_js_editor_parts_partdetails_js_addeditlabel",
+      "frontend_js_editor_parts_partdetails_js_applylabelstyle",
+      "frontend_js_editor_parts_partdetails_js_client_script",
+      "frontend_js_editor_parts_partdetails_js_deleteeditdetail",
+      "frontend_js_editor_parts_partdetails_js_deleteeditlabel",
+      "frontend_js_editor_parts_partdetails_js_rendereditdetail",
+      "frontend_js_editor_parts_partdetails_js_rendereditdetails",
+      "frontend_js_editor_parts_partdetails_js_rendereditlabelrow",
+      "frontend_js_editor_parts_partdetails_js_seteditpattern",
+      "frontend_js_editor_parts_partdetails_js_synceditdetails",
+      "frontend_js_editor_placement_placementchoice_js_client_script",
+      "frontend_js_editor_placement_placementchoice_js_pickplacementcell",
+      "frontend_js_editor_placement_placementchoice_js_showplacementchoice",
+      "frontend_js_editor_placement_placementrequest_js_client_script",
+      "frontend_js_editor_placement_placementrequest_js_submitplacement",
+      "frontend_js_editor_shared_editorui_js_client_script",
+      "frontend_js_editor_shared_editorui_js_escapehtml",
+      "frontend_js_editor_shared_editorui_js_failure",
+      "frontend_js_editor_shared_editorui_js_message",
+      "frontend_js_editor_shared_editorui_js_switcheditortab",
+      "frontend_js_parteditor_js_client_script"
+    ],
+    "5": [
+      "backend_questions_documentanalysis",
+      "backend_questions_documentanalysis_analyzedocumenttext",
+      "backend_questions_documentanalysis_analyzedocumenttextlogged",
+      "backend_questions_documentanalysis_analyzeleaf",
+      "backend_questions_documentanalysis_analyzemajorblock",
+      "backend_questions_documentanalysis_analyzesubgroup",
+      "backend_questions_documentanalysis_collectanswerlabels",
+      "backend_questions_documentanalysis_document_analysis",
+      "backend_questions_documentanalysis_expandanswerranges",
+      "backend_questions_documentanalysis_iskanamarker",
+      "backend_questions_documentanalysis_iskanasymbol",
+      "backend_questions_documentanalysis_normalizemarker",
+      "backend_questions_documentanalysis_parsequestiontext",
+      "backend_questions_documentanalysis_previewanalyzeddocument",
+      "backend_questions_documentanalysis_rangesequence",
+      "backend_questions_documentanalysis_uniquesymbols",
+      "frontend_js_editor_document_answerpreview_js_changeanswerlayout",
+      "frontend_js_editor_document_answerpreview_js_chosenanswerlayout",
+      "frontend_js_editor_document_answerpreview_js_client_script",
+      "frontend_js_editor_document_answerpreview_js_haspackedpreview",
+      "frontend_js_editor_document_answerpreview_js_renderanswerpreview",
+      "frontend_js_editor_document_answerpreview_js_scheduleanswerpreview",
+      "frontend_js_editor_document_documentanalysis_js_analyzewholedocument",
+      "frontend_js_editor_document_documentanalysis_js_updatedocumentpreview",
+      "frontend_js_editor_document_documentdraft_js_client_script",
+      "frontend_js_editor_document_documentdraft_js_collectdocumentinput",
+      "frontend_js_editor_document_documentdraft_js_readdocumentdraft",
+      "frontend_js_editor_document_documentdraft_js_refreshdocumenttotals",
+      "frontend_js_editor_document_documentdraft_js_renderdocumentpreview",
+      "learning_progress_document_analysis"
+    ],
+    "6": [
+      "backend_entrypoints_actionbuttons",
+      "backend_entrypoints_actionbuttons_installactionbuttons",
+      "backend_entrypoints_actionbuttons_onopen",
+      "backend_entrypoints_actionbuttons_onopenlogged",
+      "backend_entrypoints_actionbuttons_removelegacysheetbuttons",
       "backend_entrypoints_dialogs",
       "backend_entrypoints_dialogs_include",
       "backend_entrypoints_dialogs_showdeletepartdialog",
       "backend_entrypoints_dialogs_showparteditor",
       "backend_entrypoints_dialogs_showparteditorlogged",
-      "backend_entrypoints_setup",
-      "backend_entrypoints_setup_setupsheets",
-      "backend_parts_basicparts",
-      "backend_parts_basicparts_addbasicpart",
-      "backend_parts_basicparts_basicpartfromtemplate",
-      "backend_parts_basicparts_listbasictemplates",
-      "backend_parts_partediting_getdrafteditableparts",
-      "backend_parts_partediting_geteditableparts",
-      "backend_setup_setupsheets",
-      "backend_setup_setupsheets_configurebasicsheet",
-      "backend_setup_setupsheets_configureoutputsheet",
-      "backend_setup_setupsheets_setupsheetslogged",
-      "backend_sheets_sheetranges",
-      "backend_sheets_sheetranges_ensuresize",
-      "backend_sheets_sheetranges_getbasicsheet",
-      "backend_sheets_sheetranges_readbasictemplaterows",
+      "backend_parts_partdeletion",
+      "backend_parts_partdeletion_canceldeletepart",
+      "backend_parts_partdeletion_confirmdeletepart",
+      "backend_parts_partdeletion_deletedraftpart",
+      "backend_parts_partdeletion_deleteeditablepart",
+      "backend_parts_partdeletion_deleteeditablepartlogged",
+      "backend_parts_partdeletion_deletepartrevision",
+      "backend_parts_partdeletion_getdeletepartstatus",
+      "backend_parts_partdeletion_putdeleteoperation",
+      "backend_parts_partdeletion_readdeleteoperation",
+      "backend_parts_partdeletion_transitionpendingdelete",
       "frontend_css_deletepartdialog_css_styles",
-      "frontend_css_parteditor_css_styles",
       "frontend_html_deletepartdialog_template",
-      "frontend_html_parteditor_template",
-      "frontend_js_parteditor_js_client_script",
-      "readme_gasセットアップと動作確認"
+      "frontend_js_delete_deletedialogactions_js_canceldeletion",
+      "frontend_js_delete_deletedialogactions_js_client_script",
+      "frontend_js_delete_deletedialogactions_js_confirmdeletion",
+      "frontend_js_delete_editordeletestatus_js_client_script",
+      "frontend_js_delete_editordeletestatus_js_removepart",
+      "frontend_js_deletepartdialog_js_client_script"
     ],
-    "5": [
+    "7": [
       "tests_answer_preview_cases",
       "tests_answer_preview_cases_assert",
       "tests_answer_preview_cases_candidates",
@@ -246,41 +337,7 @@
       "tests_answer_preview_cases_vm",
       "tests_answer_preview_cases_wrapped"
     ],
-    "6": [
-      "tests_placement_timeout_cases",
-      "tests_placement_timeout_cases_addeventlistener",
-      "tests_placement_timeout_cases_assert",
-      "tests_placement_timeout_cases_basic",
-      "tests_placement_timeout_cases_choicestart",
-      "tests_placement_timeout_cases_createelement",
-      "tests_placement_timeout_cases_ctx",
-      "tests_placement_timeout_cases_elements",
-      "tests_placement_timeout_cases_end",
-      "tests_placement_timeout_cases_focus",
-      "tests_placement_timeout_cases_form",
-      "tests_placement_timeout_cases_fs",
-      "tests_placement_timeout_cases_html",
-      "tests_placement_timeout_cases_line",
-      "tests_placement_timeout_cases_pickend",
-      "tests_placement_timeout_cases_pickstart",
-      "tests_placement_timeout_cases_previewend",
-      "tests_placement_timeout_cases_previewevents",
-      "tests_placement_timeout_cases_previewstart",
-      "tests_placement_timeout_cases_remove",
-      "tests_placement_timeout_cases_renderedquestion",
-      "tests_placement_timeout_cases_start",
-      "tests_placement_timeout_cases_vm"
-    ],
-    "7": [
-      "backend_legacy_legacygeneration",
-      "backend_legacy_legacygeneration_calculateplacements",
-      "backend_legacy_legacygeneration_effectiveframecount",
-      "backend_legacy_legacygeneration_ensuredetailpatterncolumn",
-      "backend_legacy_legacygeneration_generateanswersheet",
-      "backend_legacy_legacygeneration_readparts",
-      "backend_legacy_legacygeneration_resetsheet",
-      "backend_parts_partediting_optionalinteger",
-      "backend_parts_partediting_partname",
+    "8": [
       "backend_questions_answerlayout",
       "backend_questions_answerlayout_answerframereport",
       "backend_questions_answerlayout_answerrowlayout",
@@ -289,26 +346,51 @@
       "backend_questions_answerlayout_questionanswerlayout",
       "backend_questions_answerlayout_questionanswerlayout_flush",
       "backend_questions_answerlayout_validateanswerwidths",
-      "backend_questions_documentanalysis_previewanalyzeddocument"
-    ],
-    "8": [
-      "backend_questions_documentanalysis",
-      "backend_questions_documentanalysis_analyzedocumenttext",
-      "backend_questions_documentanalysis_analyzedocumenttextlogged",
-      "backend_questions_documentanalysis_analyzeleaf",
-      "backend_questions_documentanalysis_analyzemajorblock",
-      "backend_questions_documentanalysis_analyzesubgroup",
-      "backend_questions_documentanalysis_collectanswerlabels",
-      "backend_questions_documentanalysis_document_analysis",
-      "backend_questions_documentanalysis_expandanswerranges",
-      "backend_questions_documentanalysis_iskanamarker",
-      "backend_questions_documentanalysis_iskanasymbol",
-      "backend_questions_documentanalysis_normalizemarker",
-      "backend_questions_documentanalysis_parsequestiontext",
-      "backend_questions_documentanalysis_rangesequence",
-      "backend_questions_documentanalysis_uniquesymbols"
+      "backend_sheets_outputsheet",
+      "backend_sheets_outputsheet_drawanswerboxes",
+      "backend_sheets_outputsheet_drawbasic",
+      "backend_sheets_outputsheet_drawbox",
+      "backend_sheets_outputsheet_drawquestion",
+      "backend_sheets_outputsheet_outputdrawrequests",
+      "backend_sheets_outputsheet_outputdrawrequests_rangeof",
+      "backend_sheets_outputsheet_outputreadgridlogged"
     ],
     "9": [
+      "tests_placement_timeout_cases",
+      "tests_placement_timeout_cases_assert",
+      "tests_placement_timeout_cases_basic",
+      "tests_placement_timeout_cases_createelement",
+      "tests_placement_timeout_cases_ctx",
+      "tests_placement_timeout_cases_elements",
+      "tests_placement_timeout_cases_focus",
+      "tests_placement_timeout_cases_form",
+      "tests_placement_timeout_cases_fs",
+      "tests_placement_timeout_cases_line",
+      "tests_placement_timeout_cases_loadeditorscript",
+      "tests_placement_timeout_cases_path",
+      "tests_placement_timeout_cases_previewctx",
+      "tests_placement_timeout_cases_remove",
+      "tests_placement_timeout_cases_renderedquestion",
+      "tests_placement_timeout_cases_vm"
+    ],
+    "10": [
+      "backend_entrypoints_setup",
+      "backend_entrypoints_setup_setupsheets",
+      "backend_parts_basicparts",
+      "backend_parts_basicparts_addbasicpart",
+      "backend_parts_basicparts_basicpartfromtemplate",
+      "backend_parts_basicparts_listbasictemplates",
+      "backend_setup_setupsheets",
+      "backend_setup_setupsheets_configurebasicsheet",
+      "backend_setup_setupsheets_configureoutputsheet",
+      "backend_setup_setupsheets_setupsheetslogged",
+      "backend_sheets_sheetranges",
+      "backend_sheets_sheetranges_ensuresize",
+      "backend_sheets_sheetranges_getbasicsheet",
+      "backend_sheets_sheetranges_readbasictemplaterows",
+      "readme_gasセットアップと動作確認"
+    ],
+    "11": [
       "tests_document_analysis_cases",
       "tests_document_analysis_cases_additional",
       "tests_document_analysis_cases_allrows",
@@ -325,23 +407,8 @@
       "tests_document_analysis_cases_vm",
       "tests_fixtures_document_analysis_cases"
     ],
-    "10": [
-      "backend_output_outputupdate",
-      "backend_output_outputupdate_outputcache",
-      "backend_output_outputupdate_outputcachedgrid",
-      "backend_output_outputupdate_warmplacementcache",
-      "backend_sheets_outputsheet",
-      "backend_sheets_outputsheet_drawanswerboxes",
-      "backend_sheets_outputsheet_drawbasic",
-      "backend_sheets_outputsheet_drawbox",
-      "backend_sheets_outputsheet_drawquestion",
-      "backend_sheets_outputsheet_outputdrawrequests",
-      "backend_sheets_outputsheet_outputdrawrequests_rangeof",
-      "backend_sheets_outputsheet_outputreadgrid",
-      "backend_sheets_outputsheet_outputreadgridlogged"
-    ],
-    "11": [
-      "ref_node_fs",
+    "12": [
+      "ref_node_assert",
       "ref_node_perf_hooks",
       "tests_placement_performance_cases",
       "tests_placement_performance_cases_assert",
@@ -355,35 +422,8 @@
       "tests_placement_performance_cases_samples",
       "tests_placement_performance_cases_vm"
     ],
-    "12": [
-      "backend_parts_partdeletion",
-      "backend_parts_partdeletion_canceldeletepart",
-      "backend_parts_partdeletion_confirmdeletepart",
-      "backend_parts_partdeletion_deletedraftpart",
-      "backend_parts_partdeletion_deleteeditablepart",
-      "backend_parts_partdeletion_deleteeditablepartlogged",
-      "backend_parts_partdeletion_deletepartrevision",
-      "backend_parts_partdeletion_getdeletepartstatus",
-      "backend_parts_partdeletion_putdeleteoperation",
-      "backend_parts_partdeletion_readdeleteoperation",
-      "backend_parts_partdeletion_transitionpendingdelete",
-      "frontend_js_deletepartdialog_js_client_script"
-    ],
     "13": [
-      "ref_node_assert",
-      "tests_setup_sheets_cases",
-      "tests_setup_sheets_cases_alerts",
-      "tests_setup_sheets_cases_assert",
-      "tests_setup_sheets_cases_context",
-      "tests_setup_sheets_cases_draft",
-      "tests_setup_sheets_cases_fs",
-      "tests_setup_sheets_cases_path",
-      "tests_setup_sheets_cases_sheets",
-      "tests_setup_sheets_cases_templaterows",
-      "tests_setup_sheets_cases_vm"
-    ],
-    "14": [
-      "ref_node_path",
+      "ref_node_fs",
       "ref_node_vm",
       "tests_logging_cases",
       "tests_logging_cases_assert",
@@ -395,6 +435,19 @@
       "tests_logging_cases_root",
       "tests_logging_cases_vm"
     ],
+    "14": [
+      "ref_node_path",
+      "tests_setup_sheets_cases",
+      "tests_setup_sheets_cases_alerts",
+      "tests_setup_sheets_cases_assert",
+      "tests_setup_sheets_cases_context",
+      "tests_setup_sheets_cases_draft",
+      "tests_setup_sheets_cases_fs",
+      "tests_setup_sheets_cases_path",
+      "tests_setup_sheets_cases_sheets",
+      "tests_setup_sheets_cases_templaterows",
+      "tests_setup_sheets_cases_vm"
+    ],
     "15": [
       "appsscript",
       "appsscript_dependencies",
@@ -404,46 +457,43 @@
       "appsscript_timezone"
     ],
     "16": [
-      "backend_entrypoints_actionbuttons",
-      "backend_entrypoints_actionbuttons_installactionbuttons",
-      "backend_entrypoints_actionbuttons_onopen",
-      "backend_entrypoints_actionbuttons_onopenlogged",
-      "backend_entrypoints_actionbuttons_removelegacysheetbuttons"
-    ],
-    "17": [
       "backend_answersheetconfig",
       "backend_answersheetconfig_exam"
     ],
-    "18": [
+    "17": [
       "agents_設計文書とgraphifyの利用"
     ]
   },
   "cohesion": {
     "0": 0.031746031746031744,
-    "1": 0.16957026713124274,
-    "2": 0.05731707317073171,
-    "3": 0.13663663663663664,
-    "4": 0.10541310541310542,
-    "5": 0.08333333333333333,
-    "6": 0.08695652173913043,
-    "7": 0.16339869281045752,
-    "8": 0.2761904761904762,
-    "9": 0.14285714285714285,
-    "10": 0.2564102564102564,
-    "11": 0.15384615384615385,
-    "12": 0.3484848484848485,
+    "1": 0.09276018099547512,
+    "2": 0.16957026713124274,
+    "3": 0.05731707317073171,
+    "4": 0.1423076923076923,
+    "5": 0.135632183908046,
+    "6": 0.1206896551724138,
+    "7": 0.08333333333333333,
+    "8": 0.2,
+    "9": 0.125,
+    "10": 0.19047619047619047,
+    "11": 0.14285714285714285,
+    "12": 0.15384615384615385,
     "13": 0.18181818181818182,
     "14": 0.18181818181818182,
     "15": 0.3333333333333333,
-    "16": 0.7,
-    "17": 1.0,
-    "18": 1.0
+    "16": 1.0,
+    "17": 1.0
   },
   "gods": [
     {
       "id": "backend_output_outputupdate_updateoutputparts",
       "label": "updateOutputParts_()",
       "degree": 29
+    },
+    {
+      "id": "frontend_html_parteditor_template",
+      "label": "PartEditor template",
+      "degree": 27
     },
     {
       "id": "backend_parts_basicparts_addbasicpartlogged",
@@ -453,7 +503,7 @@
     {
       "id": "backend_logging_withoperationlog",
       "label": "withOperationLog_()",
-      "degree": 22
+      "degree": 21
     },
     {
       "id": "backend_sheets_draftsheet_readdraft",
@@ -471,77 +521,72 @@
       "degree": 18
     },
     {
+      "id": "frontend_js_editor_shared_editorui_js_message",
+      "label": "message()",
+      "degree": 16
+    },
+    {
       "id": "backend_sheets_sheetranges_outputa1",
       "label": "outputA1_()",
       "degree": 15
     },
     {
-      "id": "backend_parts_partdeletion_preparedeletepart",
-      "label": "prepareDeletePart_()",
-      "degree": 13
-    },
-    {
-      "id": "backend_parts_partediting_commitdraft",
-      "label": "commitDraft_()",
-      "degree": 13
-    },
-    {
-      "id": "backend_parts_partediting_applydraftpartedit",
-      "label": "applyDraftPartEdit_()",
+      "id": "tests_draft_workflow_cases_fakesheet",
+      "label": "FakeSheet",
       "degree": 13
     }
   ],
   "surprises": [
     {
       "source": "PartEditor client script",
-      "target": "getDeletePartStatus()",
+      "target": "warmPlacementCache()",
       "source_files": [
         "frontend/js/PartEditor.js.html",
-        "backend/parts/PartDeletion.js"
+        "backend/output/OutputUpdate.js"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
       "why": "crosses file types (code ↔ doc); connects across different repos/directories; bridges separate communities"
     },
     {
-      "source": "PartEditor client script",
+      "source": "PartEditor template",
+      "target": "duplicateEditablePart()",
+      "source_files": [
+        "frontend/html/PartEditor.html",
+        "backend/parts/PartEditing.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "crosses file types (code ↔ doc); connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "pickPlacementCell()",
+      "target": "getSelectedOutputCell()",
+      "source_files": [
+        "frontend/js/editor/placement/PlacementChoice.js.html",
+        "backend/parts/PartEditing.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "crosses file types (code ↔ doc); connects across different repos/directories; peripheral node `getSelectedOutputCell()` unexpectedly reaches hub `pickPlacementCell()`"
+    },
+    {
+      "source": "unregisterPart()",
+      "target": "unregisterChangedPart()",
+      "source_files": [
+        "frontend/js/editor/parts/EditableParts.js.html",
+        "backend/parts/PartEditing.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "crosses file types (code ↔ doc); connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "submitPlacement()",
       "target": "updateEditablePart()",
       "source_files": [
-        "frontend/js/PartEditor.js.html",
+        "frontend/js/editor/placement/PlacementRequest.js.html",
         "backend/parts/PartEditing.js"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "calls",
-      "why": "crosses file types (code ↔ doc); connects across different repos/directories; bridges separate communities"
-    },
-    {
-      "source": "PartEditor client script",
-      "target": "updateQuestionWithDetails()",
-      "source_files": [
-        "frontend/js/PartEditor.js.html",
-        "backend/parts/PartEditing.js"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "calls",
-      "why": "crosses file types (code ↔ doc); connects across different repos/directories; bridges separate communities"
-    },
-    {
-      "source": "PartEditor client script",
-      "target": "analyzeDocumentText()",
-      "source_files": [
-        "frontend/js/PartEditor.js.html",
-        "backend/questions/DocumentAnalysis.js"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "calls",
-      "why": "crosses file types (code ↔ doc); connects across different repos/directories; bridges separate communities"
-    },
-    {
-      "source": "PartEditor client script",
-      "target": "previewAnalyzedDocument()",
-      "source_files": [
-        "frontend/js/PartEditor.js.html",
-        "backend/questions/DocumentAnalysis.js"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
@@ -551,12 +596,12 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `withOperationLog_()` connect `パーツ編集と大問の登録` to `配置候補と確定処理`, `初期設定と編集パネル`, `問題文と解答記号の解析`, `出力範囲の読み書き`, `削除確認と状態管理`, `起動メニューと旧ボタン`?",
-      "why": "High betweenness centrality (0.059) - this node is a cross-community bridge."
+      "question": "Why does `PartEditor template` connect `編集画面と配置リクエスト` to `パーツ編集と下書き保存`, `問題文解析と解答プレビュー`, `パーツ削除と確認画面`?",
+      "why": "High betweenness centrality (0.071) - this node is a cross-community bridge."
     },
     {
       "type": "isolated_nodes",
-      "question": "What connects `設計文書と graphify の利用`, `GAS セットアップと動作確認`, `PartEditor styles` to the rest of the system?",
+      "question": "What connects `設計文書と graphify の利用`, `DeletePartDialog styles`, `PartEditor styles` to the rest of the system?",
       "why": "4 weakly-connected nodes found - possible documentation gaps or missing edges."
     },
     {
@@ -566,23 +611,23 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `updateOutputParts_()` connect `配置候補と確定処理` to `出力範囲の読み書き`, `パーツ編集と大問の登録`?",
-      "why": "High betweenness centrality (0.031) - this node is a cross-community bridge."
+      "question": "Why does `withOperationLog_()` connect `パーツ編集と下書き保存` to `シート初期設定とテンプレート`, `配置候補と確定処理`, `パーツ削除と確認画面`?",
+      "why": "High betweenness centrality (0.050) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `パーツ編集と下書き保存` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.09276018099547512 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `duplicateEditablePart()` connect `パーツ編集と下書き保存` to `編集画面と配置リクエスト`?",
+      "why": "High betweenness centrality (0.033) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
       "question": "Should `配置データの互換テスト` be split into smaller, more focused modules?",
       "why": "Cohesion score 0.05731707317073171 - nodes in this community are weakly interconnected."
-    },
-    {
-      "type": "low_cohesion",
-      "question": "Should `パーツ編集と大問の登録` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.13663663663663664 - nodes in this community are weakly interconnected."
-    },
-    {
-      "type": "low_cohesion",
-      "question": "Should `初期設定と編集パネル` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.10541310541310542 - nodes in this community are weakly interconnected."
     }
   ]
 }

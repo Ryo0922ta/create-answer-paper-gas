@@ -1,0 +1,199 @@
+<script>
+    let editDetails = [];
+
+    function renderEditDetails() {
+        byId("detailEditor").innerHTML = editDetails.map(renderEditDetail).join("");
+    }
+
+    function renderEditDetail(detail, detailIndex) {
+        const isComposite = detail.pattern === "小問複合枠";
+        const labelRows = detail.labels
+            .map((label, labelIndex) =>
+                renderEditLabelRow(
+                    label,
+                    detail.weights[labelIndex] || 1,
+                    detailIndex,
+                    labelIndex,
+                ),
+            )
+            .join("");
+
+        return `
+        <div class="row">
+            <strong>小問 ${detailIndex + 1}</strong>
+            <button type="button" onclick="deleteEditDetail(${detailIndex})">削除</button>
+
+            <label>
+                左端の番号
+                <input
+                    data-edit="${detailIndex}"
+                    data-key="rowLabel"
+                    value="${escapeHtml(detail.rowLabel)}">
+            </label>
+            <label>
+                グループ経路
+                <input
+                    data-edit="${detailIndex}"
+                    data-key="path"
+                    value="${escapeHtml(detail.path)}">
+            </label>
+            <label>
+                枠数
+                <input
+                    data-edit="${detailIndex}"
+                    data-key="frameCount"
+                    type="number"
+                    min="1"
+                    max="30"
+                    value="${escapeHtml(detail.frameCount)}">
+            </label>
+            <label>
+                1つの解答欄に書く答えの数
+                <input
+                    data-edit="${detailIndex}"
+                    data-key="itemsPerFrame"
+                    type="number"
+                    min="1"
+                    max="10"
+                    value="${escapeHtml(detail.itemsPerFrame)}">
+            </label>
+            <p class="muted">
+                例：1つの解答欄に「階層」と「はたらき」を書く場合は2。記録用の情報で、解答欄の形は変わりません。
+            </p>
+            <div class="muted">判定根拠：${escapeHtml(detail.evidence)}</div>
+            <label>
+                高さ（行）
+                <input
+                    data-edit="${detailIndex}"
+                    data-key="height"
+                    type="number"
+                    min="1"
+                    max="10"
+                    value="${escapeHtml(detail.height)}">
+            </label>
+
+            <label>
+                解答欄パターン
+                <select
+                    data-edit="${detailIndex}"
+                    data-key="pattern"
+                    onchange="setEditPattern(${detailIndex},this.value)">
+                    <option value="小問複合枠" ${isComposite ? "selected" : ""}>小問複合枠</option>
+                    <option value="記述欄" ${detail.pattern === "記述欄" ? "selected" : ""}>記述欄</option>
+                </select>
+            </label>
+            <div class="${isComposite ? "" : "hidden"}">
+                <label>
+                    ラベルの種類
+                    <select onchange="applyLabelStyle(${detailIndex},this.value)">
+                        <option value="">手動入力</option>
+                        <option value="circle">丸数字 ①②③</option>
+                        <option value="roman">ローマ数字 ⅰⅱⅲ</option>
+                        <option value="paren">括弧 (1)(2)(3)</option>
+                    </select>
+                </label>
+                <div>${labelRows}</div>
+                <button type="button" onclick="addEditLabel(${detailIndex})">＋列</button>
+            </div>
+        </div>`;
+    }
+
+    function renderEditLabelRow(label, weight, detailIndex, labelIndex) {
+        return `
+        <div class="row">
+            <label>
+                ラベル
+                <input
+                    data-edit="${detailIndex}"
+                    data-label="${labelIndex}"
+                    value="${escapeHtml(label)}">
+            </label>
+            <label>
+                幅比
+                <input
+                    data-edit="${detailIndex}"
+                    data-weight="${labelIndex}"
+                    type="number"
+                    step="any"
+                    min="0.01"
+                    value="${escapeHtml(weight)}">
+            </label>
+            <button type="button" onclick="deleteEditLabel(${detailIndex},${labelIndex})">× 列を削除</button>
+        </div>`;
+    }
+
+    function syncEditDetails() {
+        const container = byId("detailEditor");
+        if (!container) return;
+        container.querySelectorAll("[data-edit]").forEach((input) => {
+            const d = editDetails[Number(input.dataset.edit)];
+            if (!d) return;
+            if (input.dataset.label !== undefined)
+                d.labels[Number(input.dataset.label)] = input.value;
+            else if (input.dataset.weight !== undefined)
+                d.weights[Number(input.dataset.weight)] = input.value;
+            else d[input.dataset.key] = input.value;
+        });
+    }
+    function addEditDetail() {
+        syncEditDetails();
+        editDetails.push({
+            rowLabel: String(editDetails.length + 1),
+            labels: [],
+            weights: [],
+            height: 2,
+            pattern: "記述欄",
+            frameCount: 1,
+            itemsPerFrame: 1,
+            path: "",
+            evidence: "",
+        });
+        renderEditDetails();
+    }
+    function deleteEditDetail(i) {
+        syncEditDetails();
+        editDetails.splice(i, 1);
+        renderEditDetails();
+    }
+    function setEditPattern(i, pattern) {
+        syncEditDetails();
+        editDetails[i].pattern = pattern;
+        editDetails[i].frameCount =
+            pattern === "記述欄" ? 1 : editDetails[i].labels.length || 1;
+        renderEditDetails();
+    }
+    function addEditLabel(i) {
+        syncEditDetails();
+        editDetails[i].labels.push("");
+        editDetails[i].weights.push(1);
+        editDetails[i].frameCount = editDetails[i].labels.length;
+        renderEditDetails();
+    }
+    function deleteEditLabel(i, j) {
+        syncEditDetails();
+        editDetails[i].labels.splice(j, 1);
+        editDetails[i].weights.splice(j, 1);
+        editDetails[i].frameCount = editDetails[i].labels.length || 1;
+        renderEditDetails();
+    }
+    function applyLabelStyle(i, style) {
+        syncEditDetails();
+        const count = Math.max(1, editDetails[i].labels.length);
+        const circle = Array.from("①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳");
+        const roman = Array.from("ⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹ");
+        if (style === "circle" || style === "roman" || style === "paren") {
+            editDetails[i].labels = Array.from({ length: count }, (_, n) =>
+                style === "paren"
+                    ? "(" + (n + 1) + ")"
+                    : (style === "circle" ? circle[n] : roman[n]) ||
+                      String(n + 1),
+            );
+            editDetails[i].weights = Array.from(
+                { length: count },
+                (_, n) => editDetails[i].weights[n] || 1,
+            );
+            editDetails[i].frameCount = count;
+            renderEditDetails();
+        }
+    }
+</script>

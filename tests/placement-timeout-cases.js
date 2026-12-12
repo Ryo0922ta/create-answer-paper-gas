@@ -1,11 +1,16 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const vm = require('node:vm');
-const html = fs.readFileSync(require('node:path').join(__dirname, '../frontend/js/PartEditor.js.html'), 'utf8');
-const start = html.indexOf('  function submitPlacement(payload) {');
-const choiceStart = html.indexOf('  function showPlacementChoice(payload, result) {');
-const end = html.indexOf('\n  loadParts();\n  loadBasicTemplates();', start);
-assert.ok(start >= 0 && end > start);
+
+function loadEditorScript(relativePath, context) {
+  const filename = path.join(__dirname, '../frontend/js/editor', relativePath + '.js.html');
+  const html = fs.readFileSync(filename, 'utf8');
+  const script = html.match(/^<script>\s*([\s\S]*?)\s*<\/script>\s*$/);
+  assert.ok(script, filename);
+  vm.runInContext(script[1], context, {filename});
+}
+
 let clock = 0, scheduled, success, failure, calls = 0, shown = '', chosen = 0, basicArgs, selectedCell, editArgs;
 const elements = {};
 const ctx = vm.createContext({
@@ -21,7 +26,8 @@ const ctx = vm.createContext({
     addBasicPart(...args) { basicArgs = args; }, getSelectedOutputCell() { selectedCell = success; },
     updateEditablePart(data) { editArgs = data; }}}},
 });
-vm.runInContext('let placementPending = false, deletePending = false, placementRevision = 0, analyzed = [{}], answerPreviews = [{}]; const answerLayoutChoices = new Map();\n' + html.slice(start, end), ctx);
+vm.runInContext('let deletePending = false, analyzed = [{}], answerPreviews = [{}]; const answerLayoutChoices = new Map();', ctx);
+loadEditorScript('placement/PlacementRequest', ctx);
 ctx.submitPlacement({previewOnly:true});
 ctx.submitPlacement({previewOnly:true});
 assert.equal(calls, 1);
@@ -62,9 +68,7 @@ function createElement(tag) {
 }
 ctx.document = {createElement};
 const panel = elements.basicPlacementChoice = createElement('div');
-const pickStart = html.indexOf('  function pickPlacementCell(');
-const pickEnd = html.indexOf('  function partAction(', pickStart);
-vm.runInContext(html.slice(pickStart, pickEnd) + html.slice(choiceStart, start), ctx);
+loadEditorScript('placement/PlacementChoice', ctx);
 const basic = {basicType:'得点枠', previewOnly:true};
 ctx.submitPlacement(basic);
 assert.deepEqual(basicArgs, ['得点枠', true, null, null]);
@@ -101,23 +105,24 @@ clock += 1400;
 success('基本パーツを更新しました。');
 assert.match(shown, /1400ms/);
 
-const previewStart = html.indexOf('  function hasPackedPreview(');
-const previewEnd = html.indexOf('  function scheduleAnswerPreview(', previewStart);
-const previewEvents = {};
-elements.answerPreview = { classList: { remove() {} }, addEventListener(name, handler) { previewEvents[name] = handler; } };
+const previewCtx = vm.createContext({
+  byId: ctx.byId,
+  escapeHtml: String,
+});
+elements.answerPreview = { classList: { remove() {} } };
 elements.answerLayout0 = { focus() {} };
 const documentChoice = elements.placementChoice = createElement('div');
-ctx.esc = String;
-vm.runInContext(html.slice(previewStart, previewEnd), ctx);
+loadEditorScript('placement/PlacementRequest', previewCtx);
+loadEditorScript('document/AnswerPreview', previewCtx);
 const line = { height:2, paths:['5-(1)'], boxes:[] };
 const renderedQuestion = { index:0, number:'5', width:33, totalFrames:3,
   layouts:{ packed:{lines:[line],height:3}, vertical:{lines:[line,line,line],height:7} } };
-ctx.renderedQuestion = renderedQuestion;
-vm.runInContext('answerPreviews = [renderedQuestion];', ctx);
-ctx.renderAnswerPreview([renderedQuestion]);
+previewCtx.renderedQuestion = renderedQuestion;
+vm.runInContext('answerPreviews = [renderedQuestion];', previewCtx);
+previewCtx.renderAnswerPreview([renderedQuestion]);
 assert.match(elements.answerPreview.innerHTML, /見出し込み3行/);
 elements.documentSave.disabled = true;
-previewEvents.change({target:{dataset:{answerLayout:'0'},value:'vertical'}});
+previewCtx.changeAnswerLayout({target:{dataset:{answerLayout:'0'},value:'vertical'}});
 assert.match(elements.answerPreview.innerHTML, /見出し込み7行/);
 assert.ok(documentChoice.classList.contains('hidden'));
 assert.equal(elements.documentSave.disabled, false);

@@ -1,0 +1,79 @@
+<script>
+    let analyzed = [];
+    let analysisRevision = 0;
+
+    function analyzeWholeDocument() {
+        placementRevision++;
+        byId("placementChoice").classList.add("hidden");
+        const revision = ++analysisRevision;
+        previewRevision++;
+        clearTimeout(previewTimer);
+        answerLayoutChoices.clear();
+        answerPreviews = [];
+        analyzed = [];
+        byId("documentPreview").innerHTML = "";
+        byId("answerPreview").innerHTML = "";
+        byId("answerPreview").classList.add("hidden");
+        message("文書全体を解析中…");
+        byId("documentSave").disabled = true;
+        google.script.run
+            .withSuccessHandler((result) => {
+                if (revision !== analysisRevision) return;
+                analyzed = result || [];
+                renderDocumentPreview();
+                scheduleAnswerPreview();
+                message(
+                    analyzed.length
+                        ? "判定根拠、枠数、要確認の項目を確認してください。"
+                        : "大問が見つかりませんでした。",
+                );
+            })
+            .withFailureHandler((e) => {
+                if (revision === analysisRevision) failure(e);
+            })
+            .analyzeDocumentText(
+                value("documentSource"),
+                value("documentFallbackNumber"),
+            );
+    }
+
+    function updateDocumentPreview() {
+        placementRevision++;
+        byId("placementChoice").classList.add("hidden");
+        refreshDocumentTotals();
+        scheduleAnswerPreview();
+    }
+
+    function invalidateDocumentAnalysis() {
+        placementRevision++;
+        const hadAnalysis = analyzed.length > 0;
+        analysisRevision++;
+        previewRevision++;
+        clearTimeout(previewTimer);
+        answerLayoutChoices.clear();
+        answerPreviews = [];
+        analyzed = [];
+        byId("documentPreview").innerHTML = "";
+        byId("answerPreview").innerHTML = "";
+        byId("answerPreview").classList.add("hidden");
+        byId("documentSave").disabled = true;
+        byId("placementChoice").classList.add("hidden");
+        if (hadAnalysis)
+            message("問題文を変更しました。もう一度解析してください。");
+    }
+
+    function saveAnalyzedDocument() {
+        if (placementPending || deletePending || !answerPreviews.length) return;
+        let payload;
+        try {
+            payload = { questions: collectDocumentInput(), previewOnly: true };
+        } catch (e) {
+            failure(e);
+            return;
+        }
+        byId("documentSave").disabled = true;
+        message("出力する配置を検証中…");
+        byId("placementChoice").classList.add("hidden");
+        submitPlacement(payload);
+    }
+</script>

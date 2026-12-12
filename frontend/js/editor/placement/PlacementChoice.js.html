@@ -1,0 +1,180 @@
+<script>
+    function pickPlacementCell(input, panel) {
+        if (placementPending || deletePending) return;
+        message("出力シートでセルを選択してから取得します…");
+        const revision = placementRevision;
+        google.script.run
+            .withSuccessHandler((cell) => {
+                if (
+                    !input.isConnected ||
+                    revision !== placementRevision ||
+                    (panel && panel.classList.contains("hidden"))
+                )
+                    return;
+                input.value = cell;
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+                message("選択したセル：" + cell);
+            })
+            .withFailureHandler(failure)
+            .getSelectedOutputCell();
+    }
+
+    function showPlacementChoice(payload, result) {
+        const basic = Boolean(payload.basicType);
+        const editing = Boolean(payload.editPart);
+        const panel = byId(
+            editing
+                ? "editPlacementChoice"
+                : basic
+                  ? "basicPlacementChoice"
+                  : "placementChoice",
+        );
+        panel.innerHTML = "";
+        panel.classList.remove("hidden");
+        const heading = document.createElement("strong");
+        heading.textContent =
+            result.problem ||
+            (result.manualRequired
+                ? "自動で空きが見つかりません。位置を指定してください。"
+                : editing
+                  ? "変更後の配置"
+                  : "配置候補");
+        panel.appendChild(heading);
+        const candidates =
+            basic || editing
+                ? result.range
+                    ? [
+                          {
+                              number: payload.basicType || payload.editPart.id,
+                              range: result.range,
+                          },
+                      ]
+                    : []
+                : result.candidates || [];
+        const partLabel = (number) =>
+            editing
+                ? payload.editLabel
+                : basic
+                  ? payload.basicType
+                  : "大問" + number;
+        candidates.forEach((item) => {
+            const line = document.createElement("p");
+            line.textContent =
+                partLabel(item.number) +
+                "：" +
+                (editing ? result.sourceRange + " → " : "") +
+                item.range;
+            panel.appendChild(line);
+        });
+        if (!result.manualRequired) {
+            const note = document.createElement("p");
+            note.className = "muted";
+            note.textContent = "配置前に現在のセルの空きを再確認します。";
+            panel.appendChild(note);
+        }
+        let accept;
+        if (!result.manualRequired) {
+            accept = document.createElement("button");
+            accept.type = "button";
+            accept.textContent = editing
+                ? "変更を出力に反映"
+                : "この位置に配置";
+            accept.onclick = () => {
+                if (placementPending || deletePending) return;
+                panel.classList.add("hidden");
+                message("出力に配置中…");
+                submitPlacement({
+                    ...payload,
+                    previewOnly: false,
+                    placementSignature: result.signature,
+                    editRevision: result.revision,
+                });
+            };
+            panel.appendChild(accept);
+        }
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "位置を変更";
+        panel.appendChild(edit);
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.textContent = "キャンセル";
+        cancel.onclick = () => {
+            placementRevision++;
+            panel.classList.add("hidden");
+            message("配置を取り消しました。");
+            if (!basic && !editing)
+                byId("documentSave").disabled =
+                    placementPending || !answerPreviews.length;
+        };
+        panel.appendChild(cancel);
+        if (editing) {
+            edit.onclick = () => {
+                panel.classList.add("hidden");
+                byId("editPlacementCell").focus();
+            };
+            message("");
+            return;
+        }
+        const form = document.createElement("div");
+        form.className = "hidden";
+        panel.appendChild(form);
+        const numbers = basic
+            ? [payload.basicType]
+            : result.numbers || candidates.map((item) => item.number);
+        numbers.forEach((number) => {
+            const label = document.createElement("label");
+            label.textContent = partLabel(number) + "の左上セル";
+            const input = document.createElement("input");
+            input.type = "text";
+            input.placeholder = "例：C12";
+            input.dataset.number = number;
+            const candidate = candidates.find((item) => item.number === number);
+            const question = (payload.questions || []).find(
+                (item) => String(item.number) === String(number),
+            );
+            const previousCell = basic
+                ? (payload.placementCell ?? payload.defaultCell)
+                : (payload.positions?.[number] ?? question?.placementCell);
+            input.value =
+                previousCell ||
+                (basic && candidate ? candidate.range.split(":")[0] : "");
+            if (candidate && !input.value)
+                input.placeholder =
+                    "自動（候補 " + candidate.range.split(":")[0] + "）";
+            input.oninput = () => {
+                placementRevision++;
+            };
+            label.appendChild(input);
+            form.appendChild(label);
+            const pick = document.createElement("button");
+            pick.type = "button";
+            pick.textContent = "シートで選択したセルを取得";
+            pick.onclick = () => pickPlacementCell(input, panel);
+            form.appendChild(pick);
+        });
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "指定位置を確認";
+        check.onclick = () => {
+            if (placementPending || deletePending) return;
+            const positions = {};
+            form.querySelectorAll("input").forEach((input) => {
+                positions[input.dataset.number] = input.value;
+            });
+            message("指定位置を検証中…");
+            const location = basic
+                ? { placementCell: positions[payload.basicType] }
+                : { positions: positions };
+            submitPlacement({ ...payload, ...location, previewOnly: true });
+        };
+        form.appendChild(check);
+        edit.onclick = () => {
+            form.classList.remove("hidden");
+            edit.classList.add("hidden");
+            if (accept) accept.hidden = true;
+        };
+        if (result.manualRequired) edit.click();
+        message("");
+    }
+</script>

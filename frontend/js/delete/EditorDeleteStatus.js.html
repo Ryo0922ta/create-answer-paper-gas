@@ -1,0 +1,80 @@
+<script>
+    let deletePending = false;
+
+    function removePart() {
+        if (deletePending || placementPending) return;
+        deletePending = true;
+        byId("editorContent").inert = true;
+        message("削除確認を開いています…");
+        const recover = byId("recoverDelete");
+        let timer,
+            operationId,
+            checking = false;
+        const finish = (notice) => {
+            clearTimeout(timer);
+            deletePending = false;
+            recover.hidden = true;
+            recover.onclick = null;
+            byId("editorContent").inert = false;
+            byId("deleteOverlay").classList.add("hidden");
+            message(notice);
+        };
+        const check = (cancel) => {
+            if (!deletePending || checking) return;
+            clearTimeout(timer);
+            checking = true;
+            const run = google.script.run
+                .withSuccessHandler((result) => {
+                    checking = false;
+                    if (
+                        result.state === "pending" ||
+                        result.state === "running"
+                    ) {
+                        recover.hidden = result.state === "running";
+                        byId("deleteStatus").textContent =
+                            result.state === "running"
+                                ? "削除中…"
+                                : "削除ダイアログで確認してください。";
+                        byId("deleteOverlay").classList.remove("hidden");
+                        timer = setTimeout(() => check(false), 1000);
+                        return;
+                    }
+                    recover.hidden = true;
+                    if (result.state === "cancelled") {
+                        finish("削除を取り消しました。");
+                        return;
+                    }
+                    const notice =
+                        result.message ||
+                        "削除結果を確認できませんでした。最新の一覧を表示します。";
+                    loadParts(
+                        () => finish(notice),
+                        (e) =>
+                            finish(
+                                notice +
+                                    "\n一覧の再読み込みに失敗しました：" +
+                                    (e.message || String(e)),
+                            ),
+                    );
+                })
+                .withFailureHandler(() => {
+                    checking = false;
+                    byId("deleteStatus").textContent =
+                        "削除状況を再確認しています…";
+                    byId("deleteOverlay").classList.remove("hidden");
+                    timer = setTimeout(() => check(false), 2000);
+                });
+            if (cancel) run.cancelDeletePart(operationId);
+            else run.getDeletePartStatus(operationId);
+        };
+        recover.onclick = () => check(true);
+        google.script.run
+            .withSuccessHandler((id) => {
+                operationId = id;
+                message("");
+                timer = setTimeout(() => check(false), 1000);
+            })
+            .withFailureHandler((e) => finish(e.message || String(e)))
+            .showDeletePartDialog();
+    }
+</script>

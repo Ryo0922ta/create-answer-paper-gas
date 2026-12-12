@@ -1,0 +1,33 @@
+<script>
+    const byId = (id) => document.getElementById(id);
+    const value = (id) => byId(id).value;
+    function message(s) {
+        byId("message").textContent = s || "";
+    }
+    function failure(e) {
+        message(e && e.message ? e.message : String(e));
+    }
+    function escapeHtml(v) {
+        return String(v == null ? "" : v)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+    function switchEditorTab(name) {
+        byId("edit").classList.toggle("hidden", name !== "edit");
+        byId("document").classList.toggle("hidden", name !== "document");
+        byId("basic").classList.toggle("hidden", name !== "basic");
+        byId("tabEdit").setAttribute("aria-selected", String(name === "edit"));
+        byId("tabDocument").setAttribute(
+            "aria-selected",
+            String(name === "document"),
+        );
+        byId("tabBasic").setAttribute(
+            "aria-selected",
+            String(name === "basic"),
+        );
+        message("");
+    }
+</script>
